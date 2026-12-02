@@ -1,0 +1,96 @@
+---
+name: memory
+description: Viết một ghi nhớ mới vào kho ghi nhớ của agent, đúng khuôn - có frontmatter, có lý do, có cách áp dụng, có liên kết tới ghi nhớ liên quan - rồi thêm một dòng vào mục lục và chạy lại phép kiểm liên kết. Phân biệt thứ thuộc kho ghi nhớ riêng với thứ thuộc tài liệu dự án trong git.
+when_to_use: Gõ tay khi vừa chốt một điều đáng nhớ giữa các phiên, hoặc khi vừa gặp một sự cố đáng ghi lại. Skill này GHI FILE nên không tự kích hoạt.
+argument-hint: "<điều cần nhớ, viết bằng lời của bạn>"
+disable-model-invocation: true
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+effort: medium
+---
+
+# Viết một ghi nhớ
+
+Điều cần nhớ: **$ARGUMENTS**
+
+---
+
+## Bước 0 - thứ này có thuộc kho ghi nhớ không?
+
+Hỏi đúng một câu: **người khác trong nhóm có cần đọc nó không?**
+
+| Nếu | Thì nó thuộc về | Không phải |
+|---|---|---|
+| chỉ agent của bạn cần biết | kho ghi nhớ | - |
+| cả nhóm cần biết, và nó là một **quyết định** | sổ quyết định trong git | kho ghi nhớ |
+| cả nhóm cần biết, và nó là một **câu chưa ai trả lời** | sổ câu hỏi treo trong git | kho ghi nhớ |
+| nó là **cách làm của dự án**, áp cho mọi người | file luật nguồn | kho ghi nhớ |
+
+Kho ghi nhớ là **riêng**: agent của người khác không đọc được. Đặt một quyết định nghiệp vụ vào đó
+là đặt nó ở chỗ nửa nhóm không nhìn thấy. Chi tiết:
+[project-docs.md](../../references/project-docs.md).
+
+Nếu nó thuộc sổ quyết định: ghi vào đó **trước**, rồi ghi nhớ chỉ trỏ tới mã quyết định.
+
+---
+
+## Bước 1 - viết
+
+Chép [memory-note.template.md](../../templates/memory-note.template.md) và điền. Bốn phần, thiếu
+phần hai là ghi nhớ sẽ bị bỏ qua:
+
+| Phần | Nội dung |
+|---|---|
+| `description` trong frontmatter | **một câu** - đây là thứ quyết định ghi nhớ có được nạp đúng lúc hay không, chứ không phải tên file |
+| Nội dung | chuyện gì, ngày nào, ai chốt |
+| **Why** | vì sao - tốt nhất là **sự cố thật**, kèm ngày và hậu quả |
+| **How to apply** | cụ thể tới mức làm theo được, không phải khẩu hiệu |
+
+Tên file: kebab-case, trùng `name` trong frontmatter. `metadata.type` chọn một trong
+`user` / `feedback` / `project` / `reference`.
+
+**Liên kết rộng tay.** `[[tên-ghi-nhớ-khác]]` trỏ tới một ghi nhớ chưa tồn tại là chuyện bình
+thường - nó đánh dấu một chỗ đáng viết sau, không phải lỗi. Nhưng liên kết trỏ tới một file **đã
+từng có rồi bị xoá** thì là liên kết chết, và script sẽ bắt.
+
+Cách viết để agent thật sự tuân: [writing-a-rule.md](../../references/writing-a-rule.md).
+
+---
+
+## Bước 2 - thêm vào mục lục
+
+**Một dòng, dạng liên kết markdown**, trong file mục lục của kho:
+
+```markdown
+- [Tên ngắn](ten-ghi-nho.md) - câu móc, đọc là biết khi nào cần mở
+```
+
+Script chỉ nhận dòng ở **dạng liên kết markdown**. Viết bằng gạch đầu dòng kèm dấu huyền
+(`- \`ten-ghi-nho\` - …`) sẽ ăn lỗi "không có trong mục lục" mà không hiểu vì sao.
+
+**Ghi nhớ không có trong mục lục là ghi nhớ không tồn tại** - nó không bao giờ được nạp.
+
+---
+
+## Bước 3 - kiểm
+
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" memory --exit-zero`
+
+Kết quả trên là của thư mục `memory/` trong thư mục làm việc hiện tại. Kho của bạn ở chỗ khác thì
+chạy lại với đúng đường dẫn:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-ghi-nhớ>
+```
+
+---
+
+## Khi nào SỬA, khi nào XOÁ
+
+- Điều cũ vẫn đúng nhưng có thêm tình tiết → **sửa** ghi nhớ cũ, đừng tạo bản thứ hai.
+- Điều cũ hoá ra **sai** → xoá hoặc sửa hẳn. Để hai bản mâu thuẫn trong kho còn tệ hơn không có
+  ghi nhớ nào: lần sau agent nạp trúng bản nào thì làm theo bản đó.
+- Trạng thái ghi trong ghi nhớ (*đã xong, đã lên, còn mở*) phản ánh **lúc viết**. Kiểm lại bằng code
+  hoặc lịch sử git trước khi nói như sự thật.
+
+Bốn kiểu mục rữa của một kho ghi nhớ và cách rà định kỳ:
+[memory-system.md](../../references/memory-system.md).

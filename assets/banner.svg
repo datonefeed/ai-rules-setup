@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 220" width="880" height="220" role="img" aria-label="ai-rules-setup - một nguồn luật, không bao giờ hai bản">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12201b"/>
+      <stop offset="100%" stop-color="#1c3029"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="880" height="220" rx="14" fill="url(#bg2)"/>
+  <rect x="0" y="0" width="6" height="220" rx="3" fill="#4fbf8b"/>
+
+  <g font-family="'Segoe UI',system-ui,-apple-system,sans-serif">
+    <text x="44" y="78" fill="#f2f8f5" font-size="38" font-weight="700" letter-spacing="-0.5">ai-rules-setup</text>
+    <text x="44" y="116" fill="#9ec7b4" font-size="19">Luật và ghi nhớ cho agent - một nguồn, không bao giờ hai bản</text>
+
+    <g font-size="14.5" fill="#d3ecdf">
+      <rect x="44" y="142" width="218" height="34" rx="17" fill="#204034"/>
+      <text x="62" y="164">luật chung · riêng · ghi nhớ</text>
+
+      <rect x="276" y="142" width="222" height="34" rx="17" fill="#204034"/>
+      <text x="294" y="164">mỗi luật kèm vì sao</text>
+
+      <rect x="512" y="142" width="226" height="34" rx="17" fill="#204034"/>
+      <text x="530" y="164">2 script canh, không canh tay</text>
+    </g>
+  </g>
+
+  <g opacity="0.9">
+    <rect x="770" y="46" width="64" height="18" rx="4" fill="#4fbf8b"/>
+    <line x1="802" y1="64" x2="802" y2="80" stroke="#4fbf8b" stroke-width="2"/>
+    <line x1="778" y1="80" x2="826" y2="80" stroke="#4fbf8b" stroke-width="2"/>
+    <line x1="778" y1="80" x2="778" y2="92" stroke="#4fbf8b" stroke-width="2"/>
+    <line x1="826" y1="80" x2="826" y2="92" stroke="#4fbf8b" stroke-width="2"/>
+    <rect x="762" y="92" width="32" height="14" rx="3" fill="none" stroke="#9ec7b4" stroke-width="1.6"/>
+    <rect x="810" y="92" width="32" height="14" rx="3" fill="none" stroke="#9ec7b4" stroke-width="1.6"/>
+    <rect x="786" y="118" width="32" height="14" rx="3" fill="none" stroke="#9ec7b4" stroke-width="1.6"/>
+    <line x1="802" y1="80" x2="802" y2="118" stroke="#9ec7b4" stroke-width="1.6" stroke-dasharray="3 3"/>
+  </g>
+</svg>

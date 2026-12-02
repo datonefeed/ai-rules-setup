@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    # Chạy trên CẢ ubuntu và windows. Lý do có windows: `suiteSha` băm BYTE THÔ của
+    # `tests/lib/skill-suite.mjs`, nên một lần nhận file CRLF là bài kiểm đỏ vì lý do không liên
+    # quan gì tới code. `.gitattributes` khoá LF cho mọi lần nhận file; công việc này là thứ canh
+    # rằng cái khoá đó còn tác dụng. Thiếu nó thì lỗi chỉ hiện trên máy người dùng, CI vẫn xanh.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20, 22]
+    defaults:
+      run:
+        # Git Bash trên windows-latest - để `test`, `grep`, `rm` chạy được như nhau ở cả hai.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # Glob KHÔNG để trong ngoặc kép: shell bung nó thành danh sách file trước khi gọi Node.
+      # Như vậy bước này đúng ở mọi bản Node trong ma trận, không phụ thuộc việc bản đó có tự bung
+      # glob cho `--test` hay không. (Dạng thư mục `node --test tests/` KHÔNG dùng được: nó nhận
+      # cả `tests/lib/*.mjs` - vốn là thư viện dùng chung, không phải bài kiểm.)
+      - name: Chạy bài kiểm
+        run: node --test tests/*.test.mjs
+
+      - name: Gói tự soi chính nó
+        run: node scripts/check-single-source.mjs . --quiet
+
+      - name: Thử script trên ví dụ
+        run: |
+          ! node scripts/check-single-source.mjs examples/booking-app --quiet
+          ! node scripts/check-memory-links.mjs examples/booking-app/memory --quiet
+
+      # Hook là thứ chạy trên máy người dùng, mỗi phiên. Nó phải chạy được và LUÔN thoát 0.
+      # File tạm nằm trong kho, không dùng `/tmp`: trên Windows, Node hiểu `/tmp/x` là `C:\tmp\x`.
+      - name: Hook chạy được và không bao giờ chặn
+        run: |
+          mkdir -p tmp-ci
+          node hooks/rules-drift-warning.mjs > tmp-ci/hook-home.json
+          echo "tại kho của chính nó: exit=$?"
+          test ! -s tmp-ci/hook-home.json   # bộ luật của chính repo sạch -> hook phải im
+          cd examples/booking-app
+          node ../../hooks/rules-drift-warning.mjs > hook-ex.json
+          echo "trên ví dụ đang hở: exit=$?"
+          grep -q systemMessage hook-ex.json
+          rm -f hook-ex.json
+
+  # Trình validate của Claude Code bắt được những thứ bài kiểm của repo không biết:
+  # khoá lạ trong manifest, skill không nạp được, hook trỏ vào file không có.
+  # Nó không có trên runner mặc định, nên bước này bỏ qua khi không tìm thấy lệnh.
+  plugin-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: claude plugin validate
+        run: |
+          if command -v claude >/dev/null 2>&1; then
+            claude plugin validate . --profile directory
+          else
+            echo "Không có lệnh claude trên runner - bỏ qua bước này."
+            echo "Chạy tay trước khi gửi: claude plugin validate . --profile directory"
+          fi

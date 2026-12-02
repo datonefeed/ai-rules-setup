@@ -1,0 +1,144 @@
+# Nhật ký thay đổi
+
+Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [SemVer](https://semver.org/lang/vi/).
+
+## [0.2.0] - 2026-12-02
+
+Đóng gói lại thành **plugin Claude Code**. Mỗi chức năng thành một lệnh riêng, thay cho một file
+SKILL.md ở gốc.
+
+### Thêm
+
+- `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` - cài được bằng
+  `/plugin install ai-rules-setup --marketplace datonefeed/ai-rules-setup`, hoặc hai bước qua
+  `ai-rules-setup@agent-rules-marketplace`.
+- `skills/` - `audit` · `init` · `memory`, mỗi thư mục một lệnh `/ai-rules-setup:<tên>`.
+- `agents/` - `rules-arbiter`, khai `tools: Read, Grep, Glob`. Không `Bash`, nên không có đường
+  nào ghi file, kể cả đường vòng qua shell.
+- `hooks/` - một hook trên sự kiện `SessionStart`, nhắc khi bộ luật hở về cấu trúc. Chỉ cảnh
+  báo, không bao giờ chặn, không ghi gì vào dự án, không gọi mạng. Tự im khi chưa được mời.
+- `portable/ai-rules-setup/SKILL.md` - bản một file cho claude.ai, Skills API và các công cụ agent khác.
+  Chỉ dùng sáu khoá frontmatter mà bản đặc tả chung cho phép; một bài kiểm canh điều đó, vì khoá
+  thừa làm **hỏng hẳn** lượt tải lên chứ không bị bỏ qua.
+- `evals/` - 5 ca chấm plugin theo khuôn `claude plugin eval`: 4 ca **nên** kích hoạt, 1 ca
+  **không nên**.
+- `docs/claude-code-features.md` - 56 tính năng Claude Code, mỗi dòng ghi có trong tài liệu chính
+  thức hay **chưa xác nhận**, phiên bản tối thiểu, và dùng ở đâu trong repo. Tính năng chưa xác
+  nhận thì **không dùng** - có một bài kiểm canh đúng điều đó.
+- `.claude-plugin/icon.png` - sinh bằng `zlib` có sẵn của Node, không kéo thư viện ảnh.
+- `tests/lib/skill-suite.mjs` - bộ kiểm đóng gói dùng chung, thay ba bản chép tay khác nhau đúng
+  hai dòng (chính là lỗi mà `ai-rules-setup` tồn tại để cấm).
+- `references/arbitration.md` - thứ tự phân xử khi hai file luật nói ngược nhau: code đang chạy
+  → sổ quyết định có ngày → ghi nhớ có ngày → hỏi người. Nói thẳng vì sao **không** chọn theo
+  "file nào mới hơn": cơ chế sinh ra hai bản lệch chính là cơ chế làm bản SAI có ngày mới hơn.
+- Sửa chỗ tài liệu hứa quá tay: script canh **cấu trúc**, không canh **nội dung**. Hai file tám
+  dòng nói ngược nhau hoàn toàn vẫn làm nó in "Đạt" - nay điều đó được nói ở SKILL.md, README,
+  và trong chính câu nhắc của hook.
+
+### Sửa
+
+- Cờ `--exit-zero` cho mọi script: luôn thoát 0 và đưa thông báo ra stdout. Dùng khi kết quả được
+  chèn vào một skill. Lý do không dùng `|| true`: tài liệu quyền nói rõ lệnh ghép **không** được
+  quy tắc `Bash(… *)` phủ, nên `node x.mjs || true` có thể bị chặn và làm hỏng lượt gọi.
+- Mọi lệnh chèn dùng `${CLAUDE_PLUGIN_ROOT}`, **không** dùng `${CLAUDE_SKILL_DIR}` - biến thứ
+  hai trỏ vào `skills/<tên>/`, không phải gốc plugin. Dùng nhầm thì lệnh sai đường dẫn mà không
+  có gì đỏ. Một bài kiểm canh điều này.
+- Bỏ `SKILL.md` ở gốc repo: khi có `skills/`, file đó nạp thành một lệnh thừa tên
+  `ai-rules-setup:ai-rules-setup`.
+
+- **`.gitattributes` khoá LF (`* text=auto eol=lf`), và CI chạy thêm trên `windows-latest`.**
+  Bài kiểm `suiteSha` băm BYTE THÔ của `tests/lib/skill-suite.mjs`. Không có `.gitattributes`,
+  Git for Windows (mặc định `core.autocrlf=true`) trả về file CRLF, sha lệch, và bài kiểm đỏ ngay
+  lần chạy đầu sau khi clone - vì một lý do không liên quan gì tới code. Đo được: sha bản LF
+  `c9c8513a0635259a`, bản CRLF `f591e63b22e9e44d`. CI cũ chỉ chạy `ubuntu-latest` nên sẽ mãi
+  xanh trong khi người dùng Windows thấy đỏ - đúng kiểu "xanh giả" mà gói này viết ra để chống.
+- **Bước CI không còn ghi vào `/tmp`** mà ghi vào `tmp-ci/` trong chính kho. Trên Windows, Node
+  hiểu `/tmp/x` là `C:\tmp\x`, thư mục không tồn tại.
+- **Glob trong CI bỏ ngoặc kép** (`node --test tests/*.test.mjs`) để shell bung thành danh sách
+  file trước khi gọi Node - đúng ở mọi bản Node trong ma trận. Dạng thư mục `node --test tests/`
+  không dùng được: nó nhận cả `tests/lib/*.mjs`, vốn là thư viện dùng chung chứ không phải bài kiểm.
+
+### Sửa sau vòng thử độc lập (cùng ngày)
+
+Ba agent làm bài tập của gói và một agent đóng vai người duyệt, mỗi agent chỉ được đọc đúng thư mục
+gói. Chi tiết từng lỗi, kèm cách tái hiện, ở [tests/EVAL.md](tests/EVAL.md). Nặng nhất:
+
+- **Lệnh trong `skills/` và `hooks/` gọi script bằng đường dẫn TƯƠNG ĐỐI.** Cài plugin rồi thì
+  thư mục làm việc là dự án của người dùng - ở đó không có `scripts/`. Lệnh in ra rất tự tin mà
+  chạy là `Cannot find module`. Nay mọi lệnh đi qua `${CLAUDE_PLUGIN_ROOT}`, và có một bài kiểm
+  quét cả `skills/` lẫn `hooks/` để chặn tái phạm. Khối CI mẫu thì ngược lại - CI không có
+  plugin - nên nó giữ đường dẫn tương đối VÀ nói thẳng là script phải được chép vào kho mã của bạn.
+- **Cột "Dùng ở đâu" của `docs/claude-code-features.md` mô tả một gói KHÁC với gói đang ship.**
+  Nó khai `context: fork` ở một skill không có khoá đó, khai lệnh chèn ở một skill không có lệnh
+  chèn nào. Mà đó đúng là trang tự quảng cáo "mọi dòng đều đã đối chiếu". Nay cột đó **đọc ra từ
+  repo** (`tests/lib/feature-usage.mjs`), và một bài kiểm sinh lại trong bộ nhớ rồi so với file
+  trên đĩa - lệch là đỏ.
+- **Bộ kiểm cũ không bắt được đúng thứ nó tuyên bố canh.** Người duyệt chứng minh được bốn đường
+  lách, cả bốn đều giữ bài kiểm xanh: thêm `Task`/`WebFetch` cho vai soát (danh sách ĐEN bốn
+  tên), hook viết `process.exit(1 + 1)`, hook thêm `fetch(...)`, hook `writeFileSync` vào thư
+  mục dự án. Nay: danh sách **TRẮNG** `Read, Grep, Glob` cho vai soát; mọi `process.exit` trong
+  hook phải là hằng `0`; cấm `fetch` và các mô-đun mạng; cấm lệnh ghi trên dòng có nhắc `cwd`.
+  Cả bốn đường lách nay đều đỏ.
+- **Gói tự áp luật một-nguồn-luật cho chính mình**: repo có `AGENTS.md` thật và một `CLAUDE.md`
+  8 dòng trỏ về nó. Trước đây không repo nào có file luật, nên bước CI "gói tự soi chính nó" đi qua
+  gần như rỗng.
+
+- **Hook bỏ qua `.rules-allow.json`** (`checkSingleSource` gọi mà không truyền `allow`). Làm
+  đúng thủ tục mà chính gói dạy vẫn bị nhắc **mỗi lần mở phiên**, mãi mãi - và một lời nhắc bị học
+  cách phớt lờ thì tệ hơn không nhắc. Đồng thời phép kiểm "ngoại lệ phải có ngày" tắt im lặng.
+- **Công cụ chống lại lời dạy của chính nó.** Skill nói `[[tên]]` trỏ tới ghi nhớ chưa viết là
+  "bình thường, nó đánh dấu chỗ đáng viết sau"; script coi đó là **LỖI** và thoát 1. Làm theo lời
+  khuyên thì không bao giờ xanh được, và cách nhanh nhất để xanh là **xoá liên kết** - tức là xoá
+  đúng cái dấu vết đáng giữ. Nay là NHẮC; `--strict-links` cho ai muốn siết.
+- **"Mồ côi" chỉ đếm `[[tên]]`, không đếm mục lục** - trong khi chính skill bắt mục lục dùng liên
+  kết markdown. Theo đúng bố cục gói khuyên thì gần như mọi ghi nhớ đều bị gọi là mồ côi.
+- **Ví dụ `booking-app` không có code**, nên bước 1 của chuỗi phân xử ("tra code đang chạy") không
+  trả lời được, và người làm bài buộc phải dừng ở một câu trả lời yếu hơn. Nay có `migrations/`
+  và `src/db/` thật để tra.
+- `--index` dùng `argv[++i]` trần: `--index --json` lặng lẽ đặt tên mục lục = "--json". Nay có
+  `valueOf()` như công cụ anh em, và cờ gõ sai bị từ chối.
+- README của ví dụ quảng cáo một lỗi "frontmatter thiếu" **không hề được gài**.
+
+### Sửa sau vòng duyệt thứ hai (cùng ngày)
+
+Người duyệt chấm lại bản đã sửa và **tự tay đột biến từng hàng rào** để kiểm chứng. Nó tìm ra 12
+chỗ nữa, trong đó **hai lỗi do chính đợt sửa trước đẻ ra**. Chi tiết ở [tests/EVAL.md](tests/EVAL.md).
+
+- **Phép kiểm hook đổi từ dò mã nguồn sang CHẠY THẬT.** Mỗi repo khai 5 tình huống, ba trong đó là
+  đầu vào hỏng; bài kiểm chạy hook trong thư mục tạm và đòi thoát 0 **và** đòi thư mục không đổi.
+  Dò chữ không phân biệt được một mô-đun vừa-là-thư-viện-vừa-là-CLI, nên nó hoặc bỏ lọt hoặc đỏ oan.
+- **Hook không còn thoát 2** khi file ngoại lệ của người dùng hỏng cú pháp (`loadAllowList` có
+  chế độ không-thoát dành riêng cho hook).
+- **`--exit-zero` nay được tôn trọng ở MỌI nhánh**, kể cả lỗi đối số - trước đó lời khai "luôn
+  thoát 0" sai ở 5 chỗ.
+- **Phép kiểm đường dẫn mở rộng** sang `agents/`, `references/`, `templates/`; `examples/`
+  cố ý nằm ngoài (ví dụ chạy từ trong repo).
+- **Phép kiểm "không ghi vào dự án" siết lại**: đối số thứ nhất của mọi lệnh ghi phải là `store`,
+  và `store` phải tính từ thư mục dữ liệu của plugin.
+- **Ô F56 của bảng tính năng đọc ra từ mã nguồn hook**, không suy từ "có hooks.json" - nó từng nói
+  dối ở một repo.
+- **Ba `AGENTS.md` bỏ một câu khẳng định sai** về phạm vi của `suiteSha`, thay bằng bảng nói
+  đúng nó bắt được gì và không bắt được gì.
+- Hai script của `html-to-code-handoff` nay từ chối cờ gõ sai; `tools:` dạng danh sách YAML
+  không còn đỏ oan; `--only --json` không còn nuốt cờ trong im lặng.
+- **Gói tự chạy công cụ của chính nó**: `rules-to-tests` có `rules.json` khai bốn luật về chính
+  nó và CI chạy chúng; CI cả ba repo chạy hook thật; CI của `rules-to-tests` **chạy** bài kiểm nó
+  vừa sinh ra và đòi nó đỏ.
+
+### Biết nhưng chưa làm
+
+- **`claude plugin eval` chưa chạy lần nào.** Bộ 5 ca kiểm đã viết đúng khuôn và
+  `claude plugin validate` nhận, nhưng chạy nó sẽ nạp plugin và chạy hook **trên máy bạn, với
+  quyền của bạn** - CLI đòi xác nhận `--trust-plugin` trước lần đầu. Hãy đọc `hooks/` rồi tự
+  quyết.
+- **Hai file trong `tests/lib/` giống hệt nhau ở cả ba repo của bộ** và chép tay. `suiteSha`
+  bắt được chuyện sửa mà quên khai lại; nó **không** bắt được chuyện quên chép sang repo khác.
+  Xem mục cuối `AGENTS.md`.
+- **Bộ dò là mẫu chuỗi, không phân tích cú pháp.** Giới hạn đã ghi rõ ở `references/`, nhưng nó
+  là giới hạn thật - đừng tin màu xanh hơn mức nó đáng.
+
+## [0.1.0] - bản đầu, không phát hành công khai
+
+Bản đầu tiên, một file `SKILL.md` ở gốc kèm `scripts/`, `references/`, `templates/`,
+`examples/` và 30 bài kiểm. Xem
+`tests/EVAL.md` để biết vòng thử độc lập đầu tiên đã tìm ra những gì.

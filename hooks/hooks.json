@@ -1,0 +1,17 @@
+{
+  "description": "Đầu phiên, nhắc nếu bộ luật của dự án đang hở về cấu trúc. Chỉ cảnh báo, không bao giờ chặn, không ghi gì vào dự án. Im lặng nếu thư mục làm việc chưa có file nguồn.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-drift-warning.mjs\"",
+            "timeout": 5,
+            "statusMessage": "Soát một nguồn luật"
+          }
+        ]
+      }
+    ]
+  }
+}
