@@ -11,6 +11,7 @@ name: ten-ghi-nho              # trùng tên file, kebab-case
 description: một câu           # dùng để quyết định có nạp hay không - viết cho đúng
 metadata:
   type: user | feedback | project | reference
+  contract: lessons v1           # dấu khai định dạng - xem docs/interop.md
 ---
 
 Ai chốt, ngày nào, nói gì - trích nguyên văn nếu được.
@@ -22,6 +23,10 @@ Ai chốt, ngày nào, nói gì - trích nguyên văn nếu được.
 `description` là trường quan trọng nhất và hay bị viết qua loa. Nó là thứ duy nhất được đọc khi
 agent quyết định ghi nhớ này có liên quan tới việc đang làm hay không. Viết nó như viết một dòng
 mục lục cho người đang vội.
+
+`metadata.contract` cho công cụ đọc kho biết file theo khuôn nào thay vì đoán. Thiếu thì bộ đọc
+im lặng coi là `lessons v1`; khai sẵn là cách duy nhất để sau này đổi khuôn mà không phải đoán
+file nào theo khuôn nào. Hợp đồng đầy đủ: [interop.md](../docs/interop.md).
 
 ## Bốn loại
 

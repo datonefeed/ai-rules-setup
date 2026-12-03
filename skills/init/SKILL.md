@@ -5,6 +5,7 @@ when_to_use: Gõ tay khi muốn dựng hoặc dọn lại bộ luật. Skill nà
 argument-hint: "[tên-file-nguồn, mặc định AGENTS.md]"
 arguments: source
 disable-model-invocation: true
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 effort: high
 ---
 
@@ -37,6 +38,11 @@ chạy** → sổ quyết định có ngày → ghi nhớ có ngày → hỏi ng
 
 Việc phân xử giao được cho agent `ai-rules-setup:rules-arbiter` - nó chỉ đọc, đưa ra kết luận kèm
 bằng chứng, không sửa gì.
+
+**Gọi agent ở TIỀN CẢNH** - chờ nó trả lời ngay trong lượt này, đừng cho chạy nền. Quyền miễn hỏi của
+skill chỉ có hiệu lực trong lượt đã gọi skill; agent chạy nền trả kết quả ở lượt SAU, và lúc đó
+lệnh script ở bước cuối bị từ chối khi không ai duyệt (`claude -p`, CI). Một người dùng thử gặp
+đúng chuyện đó: bước `check-parity` cuối Pha 3 và lần `rule-lint` chạy lại đều không chạy được.
 
 Khung file nguồn: [AGENTS.template.md](../../templates/AGENTS.template.md).
 Thứ gì thuộc tầng nào: [what-goes-where.md](../../references/what-goes-where.md).
@@ -95,3 +101,21 @@ Luật nào **bị quên đi quên lại** dù đã viết thì đừng viết l
 Dự án một file, làm một lần rồi bỏ: để luật thẳng vào một file, xong. Luật của bạn thật sự chỉ có
 năm dòng: cũng vậy. Ba tầng là chi phí, nó chỉ hoàn vốn khi dự án sống lâu và có nhiều hơn một
 người (hoặc nhiều hơn một công cụ agent) đọc luật.
+
+---
+
+## Khi chạy không tương tác (`claude -p`, CI)
+
+**Gọi mọi script của plugin bằng công cụ Bash, mỗi lần MỘT lệnh đơn** - không ghép bằng `&&`, `;`,
+`|`, không `cd` trước, không gọi qua PowerShell. Quyền miễn hỏi của skill này chỉ khai cho lệnh Bash
+đơn dạng `node "${CLAUDE_PLUGIN_ROOT}/scripts/…"`; dạng khác bị từ chối khi không ai duyệt. Một người
+dùng thử trên Windows mất trắng bước kiểm ngược vì model gọi đúng script đó qua PowerShell.
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên lệnh đọc các liên kết `references/`, `templates/`,
+`docs/` ở trên cũng bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.

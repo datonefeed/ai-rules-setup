@@ -104,7 +104,14 @@ function parseArgs(argv) {
     else if (a === '--json') args.json = true
     else if (a === '--quiet') args.quiet = true
     else if (a === '--help' || a === '-h') args.help = true
-    else if (!a.startsWith('--')) args.root = a
+    else if (a.startsWith('--')) {
+      /* Cờ gõ sai KHÔNG được bỏ qua im lặng. Bốn script anh em của gói đều thoát 2 ở đây, và
+         `check-parity.mjs` còn ghi hẳn lý do: "hai script cùng gói mà hai chuẩn xử lý đối số
+         chính là hai bản lệch nhau". Đúng một script là ngoại lệ, và một người duyệt độc lập
+         tìm ra nó bằng cách gõ `--kkk` rồi thấy công cụ im lặng báo Đạt. */
+      console.error(`Không biết cờ ${a}. Xem: node scripts/check-single-source.mjs --help`)
+      failExit(2)
+    } else args.root = a
   }
   return args
 }
@@ -286,16 +293,39 @@ function main() {
     return bye(result.violations.length === 0 ? 0 : 1)
   }
 
+  /*
+   * KHÔNG tìm thấy file luật nào thì KHÔNG phải "Đạt".
+   *
+   * Bản trước in `0 file luật, 0 file con trỏ đã kiểm.` rồi `Đạt.` và thoát 0 - trên một thư mục
+   * trống. Đó là đúng lớp "xanh vì không còn quét được gì" mà hai gói anh em cấm bằng chữ in đậm:
+   * `rule-lint` bắt buộc khai `allowEmpty`. (`check-memory-links` CHỈ đỏ khi thiếu mục lục - câu
+   * trước ở đây khai nhầm là nó luôn đỏ; nó được vá cùng lớp lỗi này ở vòng sau.)
+   *
+   * Chọn mức NHẮC chứ không phải LỖI: một thư mục con không có file luật là chuyện bình thường
+   * (chỉ thư mục gốc mới chắc chắn phải có). Nhưng nó không được đội lốt một lời xác nhận.
+   */
+  const scannedNothing = result.filesFound === 0
+
   const ok = result.violations.length === 0
   if (!ok || !args.quiet) {
     console.log(
       `Một nguồn luật (${args.source}): ${result.filesFound} file luật, ${result.pairsChecked} file con trỏ đã kiểm.`
     )
   }
+  /* IN KỂ CẢ KHI --quiet. "Đã quét 0 file" không phải một dòng thường - nó là lời khai rằng
+     công cụ chưa kiểm gì, và đường `--quiet` chính là đường CI của repo này. Nuốt nó đi thì bản
+     sửa chỉ đẹp ở lệnh gõ tay. Tiền lệ cùng bộ: check-parity in lỗi "không thấy dòng bảng nào"
+     bất kể --quiet. */
+  if (scannedNothing) {
+    console.log(
+      `  NHẮC  không tìm thấy file luật nào trong "${args.root}" - công cụ này chưa kiểm được gì.` +
+        ' Sai thư mục, hay dự án thật sự chưa có file luật nào?'
+    )
+  }
   for (const v of result.violations) console.log(`  LỖI   ${v.file}: ${v.message}`)
   for (const w of result.warnings) if (!args.quiet) console.log(`  NHẮC  ${w.file}: ${w.message}`)
   for (const a of result.allowed) if (!args.quiet) console.log(`  BỎ QUA ${a.file}: ${a.reason}`)
-  if (ok && !args.quiet) console.log('  Đạt.')
+  if (ok && !args.quiet && !scannedNothing) console.log('  Đạt.')
 
   return bye(ok ? 0 : 1)
 }

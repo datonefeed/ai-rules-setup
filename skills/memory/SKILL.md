@@ -4,7 +4,7 @@ description: Viết một ghi nhớ mới vào kho ghi nhớ của agent, đúng
 when_to_use: Gõ tay khi vừa chốt một điều đáng nhớ giữa các phiên, hoặc khi vừa gặp một sự cố đáng ghi lại. Skill này GHI FILE nên không tự kích hoạt.
 argument-hint: "<điều cần nhớ, viết bằng lời của bạn>"
 disable-model-invocation: true
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 effort: medium
 ---
 
@@ -33,6 +33,21 @@ Nếu nó thuộc sổ quyết định: ghi vào đó **trước**, rồi ghi nh
 
 ---
 
+## Bước 0.5 - kho ghi nhớ nằm ở đâu
+
+Kho ghi nhớ là thư mục mà agent của bạn **tự nạp mỗi phiên**. Ghi vào chỗ khác thì ghi nhớ không bao
+giờ được đọc - viết cũng như không. Xác định nó TRƯỚC khi viết, và nói ra đường dẫn đó trong báo cáo:
+
+| Trường hợp | Kho là |
+|---|---|
+| Claude Code, kho ghi nhớ tự động | `~/.claude/projects/<project>/memory/`, hoặc thư mục đặt bằng `autoMemoryDirectory` trong settings. Đường dẫn của phiên này thường có sẵn trong ngữ cảnh - dùng đúng nó, đừng tự dựng một thư mục khác |
+| Dự án tự dựng kho (theo `/ai-rules-setup:init`) | đúng thư mục mà file luật nguồn của dự án trỏ tới |
+| Công cụ agent khác | thư mục ghi nhớ của công cụ đó |
+
+Không xác định được thì **hỏi**, đừng đoán. Một người dùng thử độc lập thấy bước kiểm của skill này
+chạy ở `memory/` trong thư mục làm việc - một thư mục không tồn tại - rồi báo "không phải thư mục",
+trong khi ghi nhớ được ghi ở kho tự động. Kiểm một chỗ, ghi một chỗ.
+
 ## Bước 1 - viết
 
 Chép [memory-note.template.md](../../templates/memory-note.template.md) và điền. Bốn phần, thiếu
@@ -47,6 +62,12 @@ phần hai là ghi nhớ sẽ bị bỏ qua:
 
 Tên file: kebab-case, trùng `name` trong frontmatter. `metadata.type` chọn một trong
 `user` / `feedback` / `project` / `reference`.
+
+**Giữ nguyên dòng `metadata.contract: lessons v1`** trong mẫu. Đó là dấu khai định dạng, để một
+công cụ đọc kho ghi nhớ biết nó đang đọc khuôn nào thay vì đoán - hợp đồng đầy đủ ở
+[interop.md](../../docs/interop.md). Thiếu dòng này thì bộ đọc **im lặng** coi là `lessons v1` và
+chạy tiếp, nên file cũ không hỏng; nhưng khai sẵn là cách duy nhất để sau này đổi sang `v2` mà
+không phải đoán file nào theo khuôn nào.
 
 **Liên kết rộng tay.** `[[tên-ghi-nhớ-khác]]` trỏ tới một ghi nhớ chưa tồn tại là chuyện bình
 thường - nó đánh dấu một chỗ đáng viết sau, không phải lỗi. Nhưng liên kết trỏ tới một file **đã
@@ -71,16 +92,17 @@ Script chỉ nhận dòng ở **dạng liên kết markdown**. Viết bằng g�
 
 ---
 
-## Bước 3 - kiểm
+## Bước 3 - kiểm, SAU khi đã ghi
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" memory --exit-zero`
-
-Kết quả trên là của thư mục `memory/` trong thư mục làm việc hiện tại. Kho của bạn ở chỗ khác thì
-chạy lại với đúng đường dẫn:
+Chạy trên **đúng thư mục kho ở Bước 0.5**, sau khi đã ghi ghi nhớ và thêm dòng mục lục:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-ghi-nhớ>
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-kho-ở-Bước-0.5>
 ```
+
+Bản trước chèn sẵn phép kiểm này lúc NẠP skill - tức là chạy trước khi ghi nhớ được viết, và trỏ cứng
+vào `memory/` của thư mục làm việc. Kết quả của nó vì thế luôn nói về một kho khác, ở một thời điểm
+khác. Phép kiểm chỉ có nghĩa khi chạy trên đúng thứ vừa ghi.
 
 ---
 
@@ -94,3 +116,21 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-ghi-nh�
 
 Bốn kiểu mục rữa của một kho ghi nhớ và cách rà định kỳ:
 [memory-system.md](../../references/memory-system.md).
+
+---
+
+## Khi chạy không tương tác (`claude -p`, CI)
+
+**Gọi mọi script của plugin bằng công cụ Bash, mỗi lần MỘT lệnh đơn** - không ghép bằng `&&`, `;`,
+`|`, không `cd` trước, không gọi qua PowerShell. Quyền miễn hỏi của skill này chỉ khai cho lệnh Bash
+đơn dạng `node "${CLAUDE_PLUGIN_ROOT}/scripts/…"`; dạng khác bị từ chối khi không ai duyệt. Một người
+dùng thử trên Windows mất trắng bước kiểm ngược vì model gọi đúng script đó qua PowerShell.
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên lệnh đọc các liên kết `references/`, `templates/`,
+`docs/` ở trên cũng bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.

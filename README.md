@@ -3,274 +3,219 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-34d399">
-  <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-3b82f6">
-  <img alt="claude code" src="https://img.shields.io/badge/Claude%20Code-plugin-8b5cf6">
-  <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A5%2018-5fd39b">
-  <img alt="deps" src="https://img.shields.io/badge/dependencies-0-5fd39b">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A518-green.svg" alt="Node 18+">
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="zero dependencies">
 </p>
+
+<p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 # ai-rules-setup
 
-**Luật cho AI agent trong một dự án - một nguồn duy nhất, có lý do kèm theo, và có máy canh.**
+**One source of rules, short pointers, and a memory store that does not rot.**
 
----
+> **Demo GIF — not recorded yet.** Record a 15–20 second clip following
+> [docs/demo-script.md](docs/demo-script.md), save it as `assets/demo.gif`, and replace this
+> block with the image line that file shows.
 
-## Vấn đề
+## The problem
 
-Bạn viết luật cho agent vào `CLAUDE.md`. Đồng nghiệp dùng công cụ khác, công cụ đó đọc tên file
-khác, nên luật được **chép** sang. Ba tuần sau hai bản nói ngược nhau - và không ai biết, vì không
-có gì hỏng, không lệnh nào đỏ. Người làm theo bản sai chỉ phát hiện khi đã muộn.
+A project had two rule files for its frontend: one for agent tool A, one for agent tool B, kept in
+sync by hand. Tool B's file was updated constantly. Tool A's was not.
 
-Rồi một kiểu hỏng thứ hai: luật phình lên 400 dòng mà agent vẫn làm sai đúng những chỗ đã ghi rõ.
-Vì **luật không có lý do thì bị bỏ qua ở lần bận đầu tiên** - người cũng thế, agent cũng thế.
+The stale copy still described the project as it had been at the very beginning, and was missing
+every rule agreed since. An agent read the stale copy. It did not misbehave — it **followed the
+rules it was given**. No file was broken. No command went red. Nobody noticed, until someone
+happened to open both files side by side.
 
-Gói này giải quyết hai thứ đó: một cấu trúc ba tầng, một luật nền (**một nguồn luật**), và hai
-script canh - để kỷ luật không phải là thứ duy nhất giữ bộ luật khỏi lệch.
+The lesson is not "keep both files updated". The lesson is **do not have two.**
 
-Phương pháp đầy đủ nằm trong chính skill - gõ `/ai-rules-setup:audit`, hoặc đọc
-[skills/audit/SKILL.md](skills/audit/SKILL.md). README này nói về **gói**: lệnh, cách cài, hook,
-giới hạn.
+## Three layers, and what goes where
 
----
-
-## Ba lệnh
-
-| Lệnh | Làm gì | Tự kích hoạt? |
+| Layer | Where | Who sees it |
 |---|---|---|
-| `/ai-rules-setup:audit` | soi bộ luật và kho ghi nhớ hiện tại, xếp theo mức, nói sửa gì trước | có |
-| `/ai-rules-setup:init` | dựng bộ luật ba tầng, gộp luật rải rác về một nguồn | **không** - ghi file |
-| `/ai-rules-setup:memory` | viết một ghi nhớ mới đúng khuôn, thêm vào mục lục, kiểm lại liên kết | **không** - ghi file |
+| **Shared project rules** | one file, **in git** | everyone, every tool |
+| **Personal working rules** | **outside git**, on your machine | only you |
+| **Memory** | indexed store, loaded on demand | one note at a time, when relevant |
 
-`audit` chạy trong **ngữ cảnh tách riêng** (`context: fork`, `agent: Explore`): nó không mang theo
-lịch sử phiên của bạn, nên nó không bị dẫn dắt bởi việc bạn đang làm dở, và nó chỉ đọc.
+Every other rule file in the same directory is a **short pointer** — a few lines naming the real
+source. Not a copy. A copy drifts, and nothing breaks at the moment it drifts.
 
-**Khi hai file luật nói ngược nhau**, `init` và `audit` đều gọi được agent
-`ai-rules-setup:rules-arbiter` - một subagent khai `tools: Read, Grep, Glob` (không `Bash`, nên
-không có đường nào sửa file). Nó tra theo một **thứ tự**, và thứ tự đó cố ý **không** bắt đầu bằng
-"file nào mới hơn":
+## What this does
 
-| Bước | Tra gì |
+| Command | What it does |
 |---|---|
-| 1 | **code đang chạy** - migration, ràng buộc, đường ghi thật, cấu hình CI |
-| 2 | sổ quyết định, mục có ngày |
-| 3 | ghi nhớ có ngày, có lý do |
-| 4 | hỏi người - hết bằng chứng thì đừng đoán |
+| `/ai-rules-setup:audit` | Read-only. Finds rule files copied into several versions, pointers that are too long or name no source, exceptions with no date, dead memory links, notes missing from the index — then ranks them and says what to fix first |
+| `/ai-rules-setup:init` | Sets up the three layers for a project, with a real source file and short pointers |
+| `/ai-rules-setup:memory` | Writes a new memory note in the right shape: frontmatter, a reason, how to apply it, a date |
 
-Vì sao không chọn bản mới hơn: cơ chế sinh ra hai bản lệch **chính là** cơ chế làm bản sai có ngày
-mới hơn. Bản đúng nằm trong file nguồn, ai đó chép sang file thứ hai, rồi sửa bản chép vì nó ngay
-trước mắt. Đầy đủ ở [references/arbitration.md](references/arbitration.md).
+Plus a read-only **arbiter agent** for when two rule files contradict each other. It checks the
+running code first, then dated decisions, then dated memory — and asks a human when the evidence
+runs out. It explicitly does **not** pick whichever file is newer.
 
----
+## Install
 
-## Cài
+```bash
+claude plugin marketplace add datonefeed/ai-rules-setup
+claude plugin install ai-rules-setup@agent-rules-marketplace
+```
 
-**1. Qua marketplace (khuyên dùng)**
+One step, Claude Code 2.1.275+ — inside a session:
 
 ```
 /plugin install ai-rules-setup --marketplace datonefeed/ai-rules-setup
 ```
 
-Hoặc hai bước, nếu Claude Code của bạn cũ hơn 2.1.275:
-
-```
-/plugin marketplace add datonefeed/ai-rules-setup
-/plugin install ai-rules-setup@agent-rules-marketplace
-```
-
-**2. Thử một phiên, không cài**
+or from a shell:
 
 ```bash
-git clone https://github.com/datonefeed/ai-rules-setup.git && claude --plugin-dir ./ai-rules-setup
+claude plugin install ai-rules-setup --marketplace datonefeed/ai-rules-setup
 ```
 
-Sửa file trong lúc đang chạy thì gõ `/reload-plugins`.
-
-**3. Không dùng plugin**
-
-Chép cả thư mục repo vào `~/.claude/skills/ai-rules-setup/` - nó tự nạp ở phiên sau dưới tên
-`ai-rules-setup@skills-dir`, kèm đủ cả ba lệnh.
-
-**Công cụ agent khác** (claude.ai, Skills API, Codex, Cursor): dùng
-[portable/ai-rules-setup/SKILL.md](portable/ai-rules-setup/SKILL.md) - một file, tự đứng được, chỉ
-dùng những khoá frontmatter mà bản đặc tả chung cho phép. Hai script Node chạy độc lập với mọi
-công cụ:
+Try it without installing:
 
 ```bash
-node scripts/check-single-source.mjs .
-node scripts/check-memory-links.mjs memory
+git clone https://github.com/datonefeed/ai-rules-setup
+claude --plugin-dir ./ai-rules-setup
 ```
 
----
+Needs Node 18 or newer. No npm install.
 
-## Bắt đầu nhanh
+## Quick start
 
-```
+```bash
 /ai-rules-setup:audit
 ```
 
-```
-Dự án tôi có CLAUDE.md 400 dòng mà agent vẫn làm sai. Tổ chức lại thế nào?
-```
+It reads, reports, and changes nothing.
+
+There is a worked exercise in [`examples/booking-app/`](examples/booking-app/): two rule files that
+contradict each other on whether deletes are soft or hard, a memory store with a dead link, and
+real code that settles the argument. Both scripts are **red** on it, deliberately — fixing it is
+the exercise.
+
+## What the scripts actually check — and what they cannot
+
+This is the most important section in this README.
+
+| Checked | Not checked |
+|---|---|
+| how many rule files exist in a directory | whether what they say is true |
+| whether a pointer is short | whether a pointer is *correct* |
+| whether a pointer names the real source | **whether two files contradict each other** |
+| whether an exception carries a date | whether the exception is still justified |
+| whether a memory link resolves | whether the memory is still accurate |
+
+**Two eight-line files saying the exact opposite will both pass.** Comparing meaning requires
+understanding meaning, and a text-matching script does not have it. The real defence is not having
+two files — which is why the whole package is built around that, and why there is an arbiter agent
+for the cases where you already do.
+
+Saying this plainly is deliberate: a tool that overstates what it guards is worse than no tool,
+because people stop looking.
+
+## Part of a trio
+
+Three plugins that each run alone and connect through **versioned files**, never by calling each
+other:
 
 ```
-/ai-rules-setup:memory chốt hôm nay: migration chỉ chạy qua CI, không chạy tay trên máy chủ
+  design file
+       │
+       ▼
+  ① scan  ② convert  ③ review   html-to-code-handoff   →  parity-table v1
+       │  ↘ a repeated mistake?
+  ④ new                          rules-to-tests        →  rules.json v1
+       │  ↘ a lesson worth keeping?
+  ⑤ memory                       ai-rules-setup  (this one)  →  lessons v1
 ```
 
----
+| Repo | Use it when |
+|---|---|
+| [html-to-code-handoff](https://github.com/datonefeed/html-to-code-handoff) | A design has to become code and nothing may be dropped quietly |
+| [rules-to-tests](https://github.com/datonefeed/rules-to-tests) | The same mistake keeps coming back and writing it down again has stopped working |
+| **ai-rules-setup** (this one) | Agent rules have sprawled, or two rule files have drifted apart |
 
-## Ba tầng
+Each arrow is **one two-line suggestion** (what to do next; how to install it and how to turn hints off), never an automatic call. Turn the suggestions off
+with `PLUGIN_TRIO_HINTS=0`. File formats: [docs/interop.md](docs/interop.md) — identical in all
+three repos. Install all three: [datonefeed/claude-plugins](https://github.com/datonefeed/claude-plugins).
 
-<p align="center">
-  <img src="assets/layers.svg" alt="ba tầng: luật chung, luật riêng, ghi nhớ" width="880">
-</p>
+> **About the cross-plugin hints.** `PLUGIN_TRIO_HINTS=0` turns off the **generated hint line**.
+> It does not remove the prose in the skill that says a next step exists — that is instruction for
+> the model, not a switch. Set the variable in the shell environment you launch Claude Code from.
+>
+> **Do not register two marketplaces for the same plugin.** Pick **one**: either this repo's own
+> marketplace, or the shared `datonefeed/claude-plugins`.
 
----
+## Several agent tools on one project
 
-## Trước / sau
+Two people using two different agent tools on the same repository is how the drift above started.
+The fix is not a file per tool — it is **one real file plus one short pointer per tool**, and a
+written boundary for who owns which part of the code.
 
-```
-# TRƯỚC - hai bản nội dung, cùng một thư mục
-AGENTS.md    180 dòng luật
-CLAUDE.md    165 dòng luật  <- bản chép, đã lệch, không ai biết
+[references/multi-agent.md](references/multi-agent.md) ·
+[references/one-source-of-truth.md](references/one-source-of-truth.md)
 
-$ node scripts/check-single-source.mjs .
-  LỖI  CLAUDE.md: 165 dòng - file con trỏ không được dài quá 10 dòng (đang chép lại nội dung?)
-```
+## What the hook does, and how to turn it off
 
-```
-# SAU - một nguồn, một con trỏ
-AGENTS.md    180 dòng luật
-CLAUDE.md    5 dòng: "Luật ở AGENTS.md" + chỉ thị nạp file đó
+One hook, on `SessionStart`. It checks the working directory for structural drift — several rule
+files, an over-long pointer — and prints a one-line reminder if it finds any.
 
-$ node scripts/check-single-source.mjs .
-  Một nguồn luật (AGENTS.md): 2 file luật, 1 file con trỏ đã kiểm.
-  Đạt.
-```
-
-**Lưu ý đúng mức:** chữ "Đạt" ở trên nói rằng **cấu trúc** ổn. Nó **không** nói nội dung đúng - xem
-mục Giới hạn.
-
----
-
-## Hook làm gì, bật tắt thế nào
-
-Gói đăng ký **một** hook, trên sự kiện `SessionStart` (khi một phiên bắt đầu hoặc được tiếp tục):
-
-```
+```bash
 node "${CLAUDE_PLUGIN_ROOT}/hooks/rules-drift-warning.mjs"
 ```
 
-| | |
-|---|---|
-| Làm gì | chạy phép kiểm một-nguồn-luật trên thư mục làm việc, in tối đa 5 chỗ hở, kèm lệnh xem đầy đủ |
-| Chặn gì | **không bao giờ**. Nó luôn thoát 0 - trong mã nguồn không có chỗ nào trả 2 |
-| Ghi gì | **không ghi gì**, ở đâu cũng vậy. Nó chỉ đọc file luật |
-| Gọi mạng | không. `plugin.json` khai `network.hosts: []` - gói không chạm tới host nào |
-| Bật thế nào | tự bật khi thư mục làm việc **có file nguồn** (mặc định `AGENTS.md`). Đổi tên file nguồn bằng biến môi trường `AI_RULES_SOURCE` |
-| Tắt thế nào | dự án không có `AGENTS.md` thì nó đã im sẵn; hoặc tắt cả plugin bằng `/plugin disable` |
+It **never blocks** (always exits 0, on every branch including errors), **never writes** anything
+into your project, and **never touches the network**. It respects a project's `.rules-allow.json`
+exemptions, and it stays silent when the rule set is clean — so installing the plugin changes
+nothing until there is something to say.
 
-Vì sao mốc chọn tham gia là "có `AGENTS.md`": dự án chưa có file nguồn là dự án chưa theo kiểu
-một-nguồn-luật, và hook không có quyền đưa ra ý kiến không ai hỏi.
+Turn it off: `/plugin disable ai-rules-setup`, or delete `hooks/hooks.json` from your copy.
 
-Vì sao không ship ở trạng thái tắt: hook của plugin chạy ngay khi plugin được bật, và tài liệu nói
-rõ *"There is no way to disable an individual hook while keeping it in the configuration"*. Nên nó
-**tự im** thay vì tự tắt. Mã nguồn khoảng 60 dòng - hook chạy bằng quyền của bạn, nên hãy đọc trước
-khi bật, kể cả hook này.
+## Limits — read this before trusting it
 
----
+- **Structure, not content.** See the table above. This is the limit that matters.
+- **The arbiter agent is read-only and can be wrong.** It reports its confidence and what evidence
+  it used; it does not edit anything.
+- **A memory store is only as good as its index.** A note nobody links to and nobody indexes will
+  never be loaded, however well written.
+- `claude plugin eval` ships with 5 cases but **has never been run**; see `CHANGELOG.md`.
 
-## Cấu trúc
+**Non-interactive runs (`claude -p`, CI, one agent calling another).** Nobody is there to approve
+anything, so three things behave differently - measured, not assumed, by an independent trial run:
 
-```
-.claude-plugin/   plugin.json · marketplace.json · icon.png
-skills/           audit · init · memory              -> ba lệnh /…
-agents/           rules-arbiter.md  (chỉ Read, Grep, Glob)
-hooks/            hooks.json + rules-drift-warning.mjs  (chỉ cảnh báo)
-scripts/          check-single-source.mjs · check-memory-links.mjs
-references/       8 trang - ba tầng, một nguồn, viết luật, ghi nhớ, phân xử, nhiều agent
-templates/        7 mẫu: file nguồn, con trỏ, luật riêng, ghi nhớ, mục lục, sổ quyết định, sổ câu hỏi
-examples/         dự án mẫu đã cài sẵn hai file luật lệch nhau + kho ghi nhớ đang mục rữa
-portable/         bản một file cho công cụ không phải Claude Code
-evals/            5 ca chấm plugin (4 nên kích hoạt, 1 KHÔNG nên)
-docs/             bảng tính năng Claude Code đã kiểm chứng
-tests/            bài kiểm của gói, không phụ thuộc gì
-```
+- **Writing files is refused by default.** `init` writes into your project; `memory` writes into your agent's memory store, which is usually
+  outside the project (for Claude Code, `~/.claude/projects/<project>/memory/`). Run with `--permission-mode acceptEdits`, or
+  approve interactively. This plugin deliberately does **not** pre-grant `Write` or `Edit`: that
+  would let it write anywhere in your project without asking, every time a skill runs.
+- **Your project's own test command is refused** (`npm test`, `node --test`…). The plugin does not
+  grant itself permission to run your code. To let a skill run your tests, grant exactly that, for
+  example `--allowedTools "Bash(npm test *)"`.
+- **The plugin's own scripts are pre-approved**, as single Bash commands. Its reference docs sit
+  outside your working directory, so reading them directly is refused too; skills print them with
+  `scripts/read-doc.mjs` instead.
 
----
+## Known issues
 
-## Giới hạn - đọc trước khi tin chữ "Đạt"
+Open medium and minor issues for this version - each with what happens, why it is not fixed yet, and
+how to work around it - are listed in [docs/known-issues.md](docs/known-issues.md). Severe issues
+(a green result on something broken, lost or overwritten user data, a main command that does not run)
+are fixed before a release, not listed there. Decisions behind recent changes, with the measurements
+and the dissent, are in [docs/decisions/](docs/decisions/).
 
-**`check-single-source.mjs` canh CẤU TRÚC, không canh NỘI DUNG.** Nó đếm số file luật, đo độ dài
-file con trỏ, kiểm con trỏ có nhắc tới nguồn không, và đòi ngoại lệ phải có ngày. Nó **không bao
-giờ so hai bản luật với nhau**: hai file tám dòng nói ngược nhau hoàn toàn vẫn làm nó in "Đạt".
+## Contributing
 
-Đó không phải thiếu sót chưa kịp làm - so nội dung đòi hiểu nghĩa. Cách chặn thật là **đừng để có
-hai bản nội dung**, và cái đó thì script canh được. Nói cách khác: script không giúp bạn *phân xử*,
-nó giúp bạn *không bao giờ phải phân xử nữa*.
+Start with [docs/issues-draft.md](docs/issues-draft.md) — five scoped tasks with the file to change
+and the condition for done.
 
-Vài giới hạn nhỏ hơn:
+One rule above all others: **new behaviour needs a test, and the test must be able to fail.** Break
+the thing your new test guards, run it, confirm it goes red, and paste that red run into the pull
+request. `node --check` passing is not evidence.
 
-- Mục lục kho ghi nhớ chỉ nhận dòng ở **dạng liên kết markdown**. Viết bằng gạch đầu dòng kèm dấu
-  huyền sẽ ăn lỗi "không có trong mục lục".
-- Danh sách ngoại lệ (`.rules-allow.json`) chỉ được đọc **ở gốc vùng quét**. Cùng một lệnh, hai
-  nghĩa tuỳ chỗ bạn đứng.
-- Gói chưa có ý kiến gì về việc đặt kho ghi nhớ **trong** hay **ngoài** git. Ví dụ trong repo để
-  trong cho dễ đọc; kho thật của bạn thường nên để ngoài, vì ghi nhớ là riêng.
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) (the real rules of this repo)
+- [docs/roadmap.md](docs/roadmap.md) — ten things deliberately **not** built, each with its reason
+- [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
----
+## Licence
 
-## FAQ
-
-**Tôi đã có `CLAUDE.md` rồi, có cần đổi sang `AGENTS.md` không?** Không bắt buộc. Cái cần là **một**
-file giữ nội dung, các file khác trỏ về. Đổi tên nguồn bằng `--source <tên>`.
-
-**Luật riêng để ngoài git thì đồng nghiệp làm sao biết?** Họ không cần biết - đó là điểm chính. Thứ
-cả nhóm cần biết thì không thuộc tầng đó.
-
-**Agent phân xử có sửa luật giúp tôi không?** Không. Nó khai `tools: Read, Grep, Glob`. Ai sửa luật
-thì phải là người chịu trách nhiệm về nó.
-
-**Luật đã viết mà vẫn bị quên thì sao?** Đừng viết lần thứ ba - biến nó thành một bài kiểm. Phần
-nối hai bên ở [references/keeping-rules-alive.md](references/keeping-rules-alive.md).
-
----
-
-## Đóng góp
-
-Xem [CONTRIBUTING.md](CONTRIBUTING.md) và [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-Trước khi gửi:
-
-```bash
-node --test "tests/*.test.mjs"
-claude plugin validate . --profile directory
-```
-
-**Lỗ hổng bảo mật:** đừng mở issue công khai - xem [SECURITY.md](SECURITY.md). Ở đó cũng ghi rõ
-gói này chạm vào những gì trên máy bạn, và chỗ nào có bài kiểm canh lời hứa đó.
-
-**Giấy phép:** [MIT](LICENSE) © Phạm Thành Đạt.
-
----
-
-## English summary
-
-A Claude Code plugin for organising **rules and memory for AI agents in a project**, so an agent
-knows how this project works from its first session and no two rule files ever disagree.
-
-Three layers: shared rules in git (one source file), per-person private rules outside git, and a
-memory store of dated, linked notes. One foundational rule - **a single source of truth**: one file
-holds the rules, every other rule file is a short pointer. Two zero-dependency Node scripts enforce
-the structure, and both are wired into CI.
-
-Three commands: `audit` (forked, read-only, runs both checkers and ranks the findings), `init`
-(builds the three layers), `memory` (writes one well-formed note and indexes it).
-
-When two rule files disagree, a read-only `rules-arbiter` subagent (`tools: Read, Grep, Glob`)
-resolves it in a fixed order - **running code first**, then dated decisions, then dated memory,
-then ask a human - and explicitly **not** "whichever file is newer", because the mechanism that
-produces drift is the same one that gives the wrong copy the newer timestamp.
-
-Stated plainly in the docs and in the skill itself: the checker validates **structure, not
-content**. Two eight-line files that contradict each other still pass. That limit is the reason the
-arbitration chain exists.
+MIT.

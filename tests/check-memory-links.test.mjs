@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,12 +11,12 @@ import { checkMemory } from '../scripts/check-memory-links.mjs'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CLI = join(ROOT, 'scripts', 'check-memory-links.mjs')
 
-function memo(name, { description = 'mô tả ngắn', type = 'feedback', body = '' } = {}) {
+function memo(name, { description = 'mô tả ngắn', type = 'feedback', body = '', extraMeta = '' } = {}) {
   return `---
 name: ${name}
 description: ${description}
 metadata:
-  type: ${type}
+  type: ${type}${extraMeta ? '\n' + extraMeta : ''}
 ---
 
 ${body || 'Nội dung.\n\n**Why:** lý do.\n\n**How to apply:** cách áp dụng.'}
@@ -159,4 +159,147 @@ test('ví dụ booking-app có đúng các vấn đề cài sẵn', () => {
     'ghi nhớ thiếu lý do cài sẵn phải còn, ở mức NHẮC'
   )
   assert.equal(runCli(dir), 1, 'bài tập phải còn đỏ - nếu không thì không còn gì để làm')
+})
+
+/* ========================================================= hợp đồng lessons (v0.3.0) */
+
+test('hợp đồng lessons: khai version LẠ thì ĐỎ và không kiểm tiếp file đó', () => {
+  const dir = makeMemoryDir({
+    'la.md': memo('la', { extraMeta: '  contract: lessons v9', body: 'thân, không có Why' }),
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 1, 'version lạ phải ĐỎ')
+  /* interop.md đòi câu báo nói phải NÂNG cái gì - một người dùng thử thấy câu cũ không nói. */
+  assert.match(r.errors.find((e) => e.kind === 'bad-contract').message, /Nâng plugin ai-rules-setup/)
+  const whyNoise =
+    r.errors.filter((e) => e.kind === 'no-why').length +
+    r.warnings.filter((w) => w.kind === 'no-why').length
+  assert.equal(
+    whyNoise,
+    0,
+    'đã dừng ở hợp đồng thì KHÔNG báo thêm lỗi nội dung - báo thêm là chỉ người đọc đi sửa cái sai'
+  )
+})
+
+test('hợp đồng lessons: khai ĐÚNG version thì kiểm bình thường', () => {
+  const dir = makeMemoryDir({
+    'ok.md': memo('ok', { extraMeta: '  contract: lessons v1' }),
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 0)
+})
+
+test('hợp đồng lessons: KHÔNG khai thì im lặng coi là v1', () => {
+  /* Nhắc từng file một thì cả kho ghi nhớ thành một trang cảnh báo, và người ta tắt công cụ. */
+  const dir = makeMemoryDir({ 'cu.md': memo('cu') })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 0)
+})
+
+/* ============================================================ mã thoát và lời khai ở mức CLI
+
+   Các bài kiểm trên gọi `checkMemory()` - hàm. Nhưng thứ người dùng và CI chạy là CLI, và CLI có
+   phần riêng không hàm nào chạm tới: phân tích đối số, chọn mã thoát, và quyết định dòng nào bị
+   `--quiet` nuốt. Gói anh em `html-to-code-handoff` có lớp bài kiểm này cho `check-parity`; repo
+   này thì chưa, và một người duyệt độc lập chỉ ra khoảng trống đó. */
+
+function runCliFull(...args) {
+  const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' })
+  return { code: r.status ?? -1, out: String(r.stdout ?? '') + String(r.stderr ?? '') }
+}
+
+test('CLI: kho ghi nhớ hỏng thì thoát 1 và in LỖI', () => {
+  const dir = makeMemoryDir({
+    'MEMORY.md': '- [A](a.md) - hook\n',
+    'a.md': memo('ten-khac-han'),
+  })
+  const r = runCliFull(dir)
+  assert.equal(r.code, 1)
+  assert.match(r.out, /LỖI/)
+})
+
+test('CLI: thư mục không tồn tại thì thoát 2, KHÔNG phải 0', () => {
+  /* "Không đọc được" khác hẳn "đạt". Nhầm hai thứ này là cách một bước CI thành luôn xanh. */
+  const r = runCliFull(join(tmpdir(), 'khong-he-ton-tai-' + Date.now()))
+  assert.equal(r.code, 2)
+  assert.match(r.out, /Không phải thư mục/)
+})
+
+test('CLI: thiếu thư mục thì in hướng dẫn và thoát 2', () => {
+  const r = runCliFull()
+  assert.equal(r.code, 2)
+})
+
+test('CLI: --exit-zero thoát 0 trên CHÍNH kho ghi nhớ vừa làm nó thoát 1', () => {
+  /* Cờ này tồn tại để chèn vào một skill mà không làm hỏng lượt chạy. Không kiểm trên một đầu
+     vào ĐANG hỏng thì nó chỉ chứng minh "0 vẫn là 0". */
+  const dir = makeMemoryDir({
+    'MEMORY.md': '- [A](a.md) - hook\n',
+    'a.md': memo('ten-khac-han'),
+  })
+  assert.equal(runCliFull(dir).code, 1, 'tiền đề: kho này phải làm CLI thoát 1')
+  assert.equal(runCliFull(dir, '--exit-zero').code, 0)
+})
+
+test('CLI: quét 0 ghi nhớ thì KHÔNG nói "Đạt" - kể cả khi --quiet', () => {
+  /*
+   * Thiếu hẳn MEMORY.md thì script đã đỏ từ trước. Nhưng thư mục CÓ mục lục mà không có ghi nhớ
+   * nào thì nó in "Đạt." và thoát 0 - và với `--quiet`, tức ĐƯỜNG CI CỦA REPO NÀY, nó không in
+   * một chữ nào.
+   *
+   * Lỗi sinh ra từ một lượt sửa thiếu quét: script anh em `check-single-source.mjs` trong chính
+   * repo này đã được vá đúng chuyện đó ở vòng trước. Sửa một lớp lỗi thì phải quét lại mọi chỗ
+   * cùng lớp, không chỉ chỗ có người chỉ ra.
+   */
+  const dir = makeMemoryDir({ 'MEMORY.md': '' })
+
+  const normal = runCliFull(dir)
+  assert.ok(!/Đạt\./.test(normal.out), `quét 0 ghi nhớ mà vẫn nói Đạt:\n${normal.out}`)
+  assert.match(normal.out, /chưa kiểm được gì/)
+
+  const quiet = runCliFull(dir, '--quiet')
+  assert.match(
+    quiet.out,
+    /chưa kiểm được gì/,
+    '--quiet là đường CI - nuốt mất lời khai "chưa kiểm được gì" thì bản sửa chỉ đẹp ở lệnh gõ tay'
+  )
+})
+
+test('CLI: kho ghi nhớ CÓ ghi nhớ thật thì KHÔNG kêu "chưa kiểm được gì"', () => {
+  /* Chiều ngược lại. Thiếu ca này thì một script in cảnh báo đó ở MỌI lượt chạy vẫn xanh. */
+  const dir = makeMemoryDir({
+    'MEMORY.md': '- [A](a.md) - hook\n',
+    'a.md': memo('a'),
+  })
+  const r = runCliFull(dir)
+  assert.equal(r.code, 0)
+  assert.ok(!/chưa kiểm được gì/.test(r.out), r.out)
+  assert.match(r.out, /Đạt\./)
+})
+
+test('dấu version đặt SAI CHỖ (cấp cao nhất thay vì metadata.contract) là LỖI, không đọc như v1', () => {
+  /* Một người dùng thử đặt `contract: lessons v9` ở cấp cao nhất và nhận "Đạt." - file bị đọc như
+     v1 trong im lặng. Người viết đã cố khai version, nên im ở đây là đọc trái ý họ. */
+  const dir = makeMemoryDir({
+    'MEMORY.md': '- [A](a.md) - hook\n',
+    'a.md': `---
+name: a
+description: mô tả
+contract: lessons v9
+metadata:
+  type: feedback
+---
+
+Nội dung.
+
+**Why:** lý do.
+
+**How to apply:** cách.
+`,
+  })
+  const r = checkMemory(dir)
+  const bad = r.errors.find((e) => e.file === 'a.md' && /cấp cao nhất/.test(e.message))
+  assert.ok(bad, JSON.stringify(r.errors))
+  assert.match(bad.message, /metadata\.contract/)
+  assert.equal(runCliFull(dir).code, 1)
 })

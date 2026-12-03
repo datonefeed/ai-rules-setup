@@ -7,8 +7,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-drift-warning.mjs\"",
-            "timeout": 5,
-            "statusMessage": "Soát một nguồn luật"
+            "timeout": 5
           }
         ]
       }

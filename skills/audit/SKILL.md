@@ -6,10 +6,13 @@ context: fork
 agent: Explore
 effort: high
 paths: AGENTS.md, CLAUDE.md, **/AGENTS.md, **/CLAUDE.md, GEMINI.md, .cursorrules
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 ---
 
 # Soi bộ luật hiện tại
+
+<!-- Gợi ý bước tiếp theo, tính sẵn lúc nạp skill. Không có lời gợi ý nào = người dùng đã tắt. -->
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" --next rules-to-tests --why "luật kiểm được bằng máy" --exit-zero`
 
 > Skill này chạy trong **ngữ cảnh tách riêng** (`context: fork`): nó không mang theo lịch sử phiên
 > của bạn, nên nó không bị dẫn dắt bởi việc bạn đang làm dở. Nó chỉ đọc; mọi việc sửa là của bạn,
@@ -73,6 +76,11 @@ câu trả lời. Báo cả hai.
 Đầy đủ, kèm ví dụ ngược: [arbitration.md](../../references/arbitration.md). Việc phân xử giao được
 cho agent `ai-rules-setup:rules-arbiter` - nó chỉ đọc, không sửa.
 
+**Gọi agent ở TIỀN CẢNH** - chờ nó trả lời ngay trong lượt này, đừng cho chạy nền. Quyền miễn hỏi của
+skill chỉ có hiệu lực trong lượt đã gọi skill; agent chạy nền trả kết quả ở lượt SAU, và lúc đó
+lệnh script ở bước cuối bị từ chối khi không ai duyệt (`claude -p`, CI). Một người dùng thử gặp
+đúng chuyện đó: bước `check-parity` cuối Pha 3 và lần `rule-lint` chạy lại đều không chạy được.
+
 > Bảng trên viết thẳng vào đây, không chỉ nằm sau liên kết, vì skill này chạy trong ngữ cảnh tách
 > riêng và có thể **không mở được file ngoài thư mục dự án**.
 
@@ -110,3 +118,38 @@ trần trụi - luật không có lý do là luật sẽ bị bỏ qua, và nh�
 | Quyết định nghiệp vụ để ở đâu | [project-docs.md](../../references/project-docs.md) |
 
 > Đường dẫn tuyệt đối khi đang chạy trong Claude Code: `${CLAUDE_PLUGIN_ROOT}/references/<tên>.md`.
+
+---
+
+## Luật nào trong bộ này nên thành bài kiểm
+
+Khi báo cáo, đánh dấu riêng những luật **kiểm được bằng máy** - cấm một mẫu, bắt buộc một mẫu, hai
+nơi phải giống hệt, một ngưỡng. Luật kiểm được mà vẫn nằm trong văn bản là luật sẽ bị phá tiếp,
+vì không có gì đỏ khi ai đó quên.
+
+Đừng đánh dấu luật phải **hiểu ý định** mới phán được ("đặt tên cho dễ hiểu") - đóng đinh loại đó
+sinh ra cảnh báo giả, và cảnh báo giả bị tắt trong tuần đầu.
+
+Có ít nhất một luật kiểm được thì nhắc một dòng:
+
+Dòng gợi ý đã được tính sẵn ở đầu skill này. In nó ra **khi có ít nhất một luật kiểm được bằng
+máy**. Phần chèn không có lời gợi ý nào (có khi chỉ còn một dòng hệ thống kiểu `Shell cwd was reset`) thì
+người dùng đã tắt gợi ý: đừng in, và cũng **đừng nói** là đã tắt.
+
+---
+
+## Khi chạy không tương tác (`claude -p`, CI)
+
+**Gọi mọi script của plugin bằng công cụ Bash, mỗi lần MỘT lệnh đơn** - không ghép bằng `&&`, `;`,
+`|`, không `cd` trước, không gọi qua PowerShell. Quyền miễn hỏi của skill này chỉ khai cho lệnh Bash
+đơn dạng `node "${CLAUDE_PLUGIN_ROOT}/scripts/…"`; dạng khác bị từ chối khi không ai duyệt. Một người
+dùng thử trên Windows mất trắng bước kiểm ngược vì model gọi đúng script đó qua PowerShell.
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên lệnh đọc các liên kết `references/`, `templates/`,
+`docs/` ở trên cũng bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.
