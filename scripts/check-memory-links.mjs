@@ -298,9 +298,34 @@ function main() {
     return bye(result.errors.length === 0 ? 0 : 1)
   }
 
+  /*
+   * QUÉT 0 GHI NHỚ KHÔNG PHẢI LÀ "ĐẠT".
+   *
+   * Thiếu hẳn `MEMORY.md` thì script đã ĐỎ từ trước. Nhưng một thư mục CÓ `MEMORY.md` mà không
+   * có ghi nhớ nào thì nó in `Đạt.` và thoát 0 - và với `--quiet`, tức đúng đường CI của repo
+   * này, nó không in một chữ nào. Một công cụ quét không ra gì mà im lặng báo đạt là một công cụ
+   * đã chết mà không ai biết.
+   *
+   * Lỗi này sinh ra từ một lượt sửa thiếu quét: script anh em `check-single-source.mjs` trong
+   * CHÍNH repo này đã được vá đúng chuyện đó ở vòng trước, mà chú thích của nó còn khai nhầm
+   * rằng "check-memory-links thì ĐỎ". Không hề - nó chỉ đỏ khi thiếu mục lục. Sửa một lớp lỗi
+   * thì phải quét lại mọi chỗ cùng lớp, không chỉ chỗ có người chỉ ra.
+   *
+   * Mức NHẮC chứ không phải LỖI, cùng lý do với script anh em: một kho ghi nhớ vừa dựng thì
+   * trống là bình thường. Nhưng nó không được đội lốt một lời xác nhận.
+   */
+  const scannedNothing = result.total === 0
+
   const ok = result.errors.length === 0
   if (!ok || !args.quiet) {
     console.log(`Kho ghi nhớ ${args.dir}: ${result.total} ghi nhớ, ${result.indexed} dòng mục lục.`)
+  }
+  /* IN KỂ CẢ KHI --quiet - xem chú thích trên: `--quiet` là đường CI. */
+  if (scannedNothing) {
+    console.log(
+      `  NHẮC  không có ghi nhớ nào trong "${args.dir}" - công cụ này chưa kiểm được gì.` +
+        ' Sai thư mục, hay kho ghi nhớ thật sự còn trống?'
+    )
   }
   for (const e of result.errors) console.log(`  LỖI  ${e.file}: ${e.message}`)
   for (const w of result.warnings) if (!args.quiet) console.log(`  NHẮC ${w.file}: ${w.message}`)
@@ -310,7 +335,7 @@ function main() {
         (result.orphans.length > 8 ? ` …` : '')
     )
   }
-  if (ok && !args.quiet) console.log('  Đạt.')
+  if (ok && !args.quiet && !scannedNothing) console.log('  Đạt.')
 
   return bye(ok ? 0 : 1)
 }

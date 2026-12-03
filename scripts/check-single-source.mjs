@@ -298,8 +298,8 @@ function main() {
    *
    * Bản trước in `0 file luật, 0 file con trỏ đã kiểm.` rồi `Đạt.` và thoát 0 - trên một thư mục
    * trống. Đó là đúng lớp "xanh vì không còn quét được gì" mà hai gói anh em cấm bằng chữ in đậm:
-   * `rule-lint` bắt buộc khai `allowEmpty`, `check-memory-links` thì ĐỎ. Đúng script này là ngoại
-   * lệ, và mục "Limits" của README cũng không khai ra.
+   * `rule-lint` bắt buộc khai `allowEmpty`. (`check-memory-links` CHỈ đỏ khi thiếu mục lục - câu
+   * trước ở đây khai nhầm là nó luôn đỏ; nó được vá cùng lớp lỗi này ở vòng sau.)
    *
    * Chọn mức NHẮC chứ không phải LỖI: một thư mục con không có file luật là chuyện bình thường
    * (chỉ thư mục gốc mới chắc chắn phải có). Nhưng nó không được đội lốt một lời xác nhận.

@@ -48,6 +48,12 @@ phần hai là ghi nhớ sẽ bị bỏ qua:
 Tên file: kebab-case, trùng `name` trong frontmatter. `metadata.type` chọn một trong
 `user` / `feedback` / `project` / `reference`.
 
+**Giữ nguyên dòng `metadata.contract: lessons v1`** trong mẫu. Đó là dấu khai định dạng, để một
+công cụ đọc kho ghi nhớ biết nó đang đọc khuôn nào thay vì đoán - hợp đồng đầy đủ ở
+[interop.md](../../docs/interop.md). Thiếu dòng này thì bộ đọc **im lặng** coi là `lessons v1` và
+chạy tiếp, nên file cũ không hỏng; nhưng khai sẵn là cách duy nhất để sau này đổi sang `v2` mà
+không phải đoán file nào theo khuôn nào.
+
 **Liên kết rộng tay.** `[[tên-ghi-nhớ-khác]]` trỏ tới một ghi nhớ chưa tồn tại là chuyện bình
 thường - nó đánh dấu một chỗ đáng viết sau, không phải lỗi. Nhưng liên kết trỏ tới một file **đã
 từng có rồi bị xoá** thì là liên kết chết, và script sẽ bắt.
