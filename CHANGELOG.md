@@ -169,6 +169,11 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
   làm gãy dòng bảng - **có**; `$&`, `$$`, đoạn ngắn giữa đoạn văn - **không**.
 - `docs/interop.md` (dùng chung) nói đúng khuôn dòng `Chạy kiểm` và cách `rule-lint` xử lý chú thích.
 
+### Sửa sau lượt kiểm độc lập lần 2 (cùng ngày)
+
+- `docs/interop.md` (dùng chung) nói đúng khuôn dòng `Chạy kiểm`, và nói thẳng giới hạn của việc đoán
+  chú thích ở `require`.
+
 ### Đã biết, dự kiến sửa ở 0.3.1
 
 Không lỗi nào còn mở cho gói này; giới hạn có chủ ý ở `docs/known-issues.md`.
