@@ -5,6 +5,7 @@ when_to_use: Gõ tay khi muốn dựng hoặc dọn lại bộ luật. Skill nà
 argument-hint: "[tên-file-nguồn, mặc định AGENTS.md]"
 arguments: source
 disable-model-invocation: true
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
 effort: high
 ---
 

@@ -15,7 +15,7 @@ nhau bằng **một dòng chữ** thay vì gọi nhau.
   viết trước v0.3.0 không có khoá này) · **khác** version thì **DỪNG**, in cả hai số, không đoán.
   Trường hợp thứ ba là lý do cả mục này tồn tại: đọc định dạng mới bằng luật cũ cho ra kết quả
   trông hợp lý mà sai, và đó là loại sai không ai kiểm.
-- **`scripts/trio-hint.mjs`** - gợi ý bước tiếp theo, **một dòng**, kèm lệnh cài trong ngoặc.
+- **`scripts/trio-hint.mjs`** - gợi ý bước tiếp theo: **một lời, hai dòng** - việc nên làm, rồi lệnh cài và cách tắt trong ngoặc.
   Tắt bằng `PLUGIN_TRIO_HINTS=0`. Luôn thoát 0 kể cả khi gõ sai cờ: script này chạy ở cuối một
   việc đã xong, làm hỏng lượt trả lời vì một lời gợi ý là đánh đổi tệ nhất có thể. **Không** dò
   xem plugin kia đã cài chưa - dò sai thì in ra một câu sai, mà một dòng vẫn đủ ngắn để luôn kèm
@@ -51,7 +51,7 @@ nhau bằng **một dòng chữ** thay vì gọi nhau.
 - **Không** khai thì im lặng coi là v1: nhắc từng file một sẽ biến cả kho ghi nhớ thành một trang
   cảnh báo, và người ta tắt công cụ.
 - `templates/memory-note.template.md` đã khai sẵn.
-- `audit` đánh dấu riêng những luật **kiểm được bằng máy**, và gợi ý một dòng sang
+- `audit` đánh dấu riêng những luật **kiểm được bằng máy**, và gợi ý (một lời, hai dòng) sang
   `/rules-to-tests:new`. Không đánh dấu luật phải hiểu ý định mới phán được.
 
 ### Sửa sau vòng duyệt độc lập (cùng ngày)
@@ -98,6 +98,25 @@ và mỗi đường có một bài kiểm riêng.
 - **`check-single-source` in "Đạt." trên vùng quét RỖNG** - 0 file luật vẫn báo đạt. Hai gói anh
   em cấm chuyện này bằng chữ in đậm (`rule-lint` bắt buộc khai `allowEmpty`, `check-memory-links`
   thì ĐỎ). Nay nó nói rõ chưa kiểm được gì, và không in "Đạt".
+
+### Sửa sau lượt dùng thử độc lập (cùng ngày)
+
+Một agent chưa từng thấy gói cài cả ba bằng `--plugin-dir` rồi đi hết vòng quét -> dựng -> chấm ->
+luật mới -> ghi nhớ. Lượt đó chạy trên một bản chép cũ, nên một phần lỗi nó báo đã sửa từ trước;
+phần dưới đây là những lỗi kiểm lại trên code hiện tại thì **vẫn còn**.
+
+- Skill `init` khai quyền chạy `check-single-source.mjs` và `check-memory-links.mjs` - bước kiểm
+  cuối của nó trước đó bị từ chối trong `claude -p`.
+- `references/memory-system.md` (trang skill trỏ tới để xem hình dạng một ghi nhớ) nay có dòng
+  `contract: lessons v1`, khớp với mẫu và với skill.
+- **Bài kiểm mới cho cả bộ (bộ kiểm dùng chung v9):** mọi lệnh `node "${CLAUDE_PLUGIN_ROOT}/scripts/…"`
+  trong THÂN skill phải được `allowed-tools` phủ - không chỉ dòng chèn `!`. Nó tìm ra ba chỗ ngoài
+  chỗ người dùng thử gặp. Và: skill có đối số **tuỳ chọn** không được dùng biến đối số trong dòng
+  chèn `!` - bỏ trống thì biến còn nguyên và Claude Code từ chối chạy cả dòng.
+- Tài liệu khai gợi ý chéo là "một dòng"; thực tế luôn là **một lời, hai dòng** (việc nên làm; lệnh
+  cài và cách tắt). Sửa chữ ở `interop.md`, CHANGELOG và README hai thứ tiếng.
+- README thêm một đoạn ở mục Giới hạn: chạy `claude -p` thì skill ghi file bị từ chối ghi; dùng
+  `--permission-mode acceptEdits`. Gói **cố ý không** khai sẵn `Write`/`Edit` - lý do ghi ở đó.
 
 ## [0.2.0] - 2026-12-02
 
