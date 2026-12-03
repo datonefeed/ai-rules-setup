@@ -6,7 +6,7 @@ context: fork
 agent: Explore
 effort: high
 paths: AGENTS.md, CLAUDE.md, **/AGENTS.md, **/CLAUDE.md, GEMINI.md, .cursorrules
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 ---
 
 # Soi bộ luật hiện tại
@@ -129,3 +129,16 @@ Có ít nhất một luật kiểm được thì nhắc một dòng:
 
 Dòng gợi ý đã được tính sẵn ở đầu skill này. In nó ra **khi có ít nhất một luật kiểm được bằng
 máy**. Phần chèn rỗng thì đừng in - người dùng đã tắt gợi ý.
+
+---
+
+## Không mở được file tham khảo?
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên khi chạy không tương tác (`claude -p`, CI) lệnh đọc
+các liên kết `references/`, `templates/`, `docs/` ở trên bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.

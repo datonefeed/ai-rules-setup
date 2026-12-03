@@ -4,7 +4,7 @@ description: Viết một ghi nhớ mới vào kho ghi nhớ của agent, đúng
 when_to_use: Gõ tay khi vừa chốt một điều đáng nhớ giữa các phiên, hoặc khi vừa gặp một sự cố đáng ghi lại. Skill này GHI FILE nên không tự kích hoạt.
 argument-hint: "<điều cần nhớ, viết bằng lời của bạn>"
 disable-model-invocation: true
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 effort: medium
 ---
 
@@ -100,3 +100,16 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-ghi-nh�
 
 Bốn kiểu mục rữa của một kho ghi nhớ và cách rà định kỳ:
 [memory-system.md](../../references/memory-system.md).
+
+---
+
+## Không mở được file tham khảo?
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên khi chạy không tương tác (`claude -p`, CI) lệnh đọc
+các liên kết `references/`, `templates/`, `docs/` ở trên bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.

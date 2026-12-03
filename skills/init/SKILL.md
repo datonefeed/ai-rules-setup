@@ -5,7 +5,7 @@ when_to_use: Gõ tay khi muốn dựng hoặc dọn lại bộ luật. Skill nà
 argument-hint: "[tên-file-nguồn, mặc định AGENTS.md]"
 arguments: source
 disable-model-invocation: true
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" *)
 effort: high
 ---
 
@@ -96,3 +96,16 @@ Luật nào **bị quên đi quên lại** dù đã viết thì đừng viết l
 Dự án một file, làm một lần rồi bỏ: để luật thẳng vào một file, xong. Luật của bạn thật sự chỉ có
 năm dòng: cũng vậy. Ba tầng là chi phí, nó chỉ hoàn vốn khi dự án sống lâu và có nhiều hơn một
 người (hoặc nhiều hơn một công cụ agent) đọc luật.
+
+---
+
+## Không mở được file tham khảo?
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên khi chạy không tương tác (`claude -p`, CI) lệnh đọc
+các liên kết `references/`, `templates/`, `docs/` ở trên bị từ chối. Khi đó in file ra bằng:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
+```
+
+Không bỏ qua hướng dẫn rồi đoán - một bước làm thiếu hướng dẫn trông y hệt một bước làm đúng.
