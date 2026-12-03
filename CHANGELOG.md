@@ -148,6 +148,25 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
 - Gợi ý chéo: "(nếu chưa cài: …)" thay cho "(chưa cài: …)" - lệnh cài chỉ dành cho ai chưa cài.
   Phần chèn "không có lời gợi ý nào" mới là đã tắt (Claude Code có thể nối thêm dòng hệ thống).
 
+### Sửa sau hội đồng soát trước phát hành (cùng ngày)
+
+- **`docs/interop.md` được khôi phục (file dùng chung).** Một lần đồng bộ bằng `String.replace` đã chèn
+  7909 ký tự đầu file vào giữa bảng khoá `rules.json v1`: 180 dòng lặp, một dòng bảng gãy, mất luật
+  "khoá `$` là ghi chú" - trong khi cả ba bộ kiểm vẫn xanh vì mã băm được khai lại theo bản hỏng.
+  Khôi phục bằng máy (bốn lần độc lập ra cùng một mã băm). Hai phép canh mới: `markdownIntegrity`
+  trong bộ kiểm dùng chung (đầu / đuôi file không lặp, bảng đủ ô - trên mọi `.md`), và luật đồng bộ
+  bằng chép nguyên file trong `AGENTS.md`. Xem `docs/decisions/0001-dong-bo-file-dung-chung.md`.
+- **Phép canh hook của bộ kiểm dùng chung dò toàn văn**, không gỡ chú thích trước - cùng lý do với
+  `rules-to-tests` (gỡ chú thích bằng regex có lúc nuốt nhầm code).
+- **`docs/known-issues.md`** (lỗi vừa / nhẹ còn mở, kèm cách tránh) và **`docs/decisions/`** (ADR:
+  bối cảnh, phương án, số đo, ý kiến bất đồng). README có mục trỏ tới cả hai.
+- Viết lại một câu chú thích trong `hooks/rules-drift-warning.mjs` chép nguyên văn lời gọi bị cấm -
+  phép canh hook nay dò cả chú thích.
+
+### Đã biết, dự kiến sửa ở 0.3.1
+
+Không lỗi nào còn mở cho gói này; giới hạn có chủ ý ở `docs/known-issues.md`.
+
 ## [0.2.0] - 2026-12-02
 
 Đóng gói lại thành **plugin Claude Code**. Mỗi chức năng thành một lệnh riêng, thay cho một file

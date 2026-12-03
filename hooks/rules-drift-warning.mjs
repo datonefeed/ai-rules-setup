@@ -46,7 +46,7 @@ try {
    *    này vẫn khoe là có nó.
    */
   // `strict: false`: `.rules-allow.json` hỏng là việc của CLI khi người ta chạy nó, không phải
-  // của hook. Bản strict gọi `process.exit(2)`, mà `process.exit` thì try/catch dưới kia không
+  // của hook. Bản strict thoát tiến trình với mã 2, mà lệnh thoát thì try/catch dưới kia không
   // bắt được - hook sẽ thành hook CHẶN, đúng điều file này hứa là không bao giờ.
   const allow = loadAllowList(cwd, { strict: false })
   const result = checkSingleSource(cwd, { source: SOURCE, allow })
