@@ -312,7 +312,11 @@ function main() {
       `Một nguồn luật (${args.source}): ${result.filesFound} file luật, ${result.pairsChecked} file con trỏ đã kiểm.`
     )
   }
-  if (scannedNothing && !args.quiet) {
+  /* IN KỂ CẢ KHI --quiet. "Đã quét 0 file" không phải một dòng thường - nó là lời khai rằng
+     công cụ chưa kiểm gì, và đường `--quiet` chính là đường CI của repo này. Nuốt nó đi thì bản
+     sửa chỉ đẹp ở lệnh gõ tay. Tiền lệ cùng bộ: check-parity in lỗi "không thấy dòng bảng nào"
+     bất kể --quiet. */
+  if (scannedNothing) {
     console.log(
       `  NHẮC  không tìm thấy file luật nào trong "${args.root}" - công cụ này chưa kiểm được gì.` +
         ' Sai thư mục, hay dự án thật sự chưa có file luật nào?'
