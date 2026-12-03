@@ -188,6 +188,16 @@ test('0 file luật thì KHÔNG in "Đạt" - chưa kiểm được gì thì đ�
   const out = execFileSync(process.execPath, [CLI, dir], { encoding: 'utf8' })
   assert.match(out, /không tìm thấy file luật nào/)
   assert.ok(!/Đạt\./.test(out), 'quét 0 file mà báo Đạt là xanh giả: ' + out)
+
+  /* `--quiet` là đường CI của repo này. Bản sửa ở vòng duyệt 3 in lời khai này kể cả khi --quiet,
+     nhưng chỉ đường gõ tay có bài kiểm - một người duyệt trả nhánh đó về `&& !args.quiet` và cả bộ
+     vẫn xanh. Script anh em `check-memory-links`, sửa cùng lớp lỗi, thì có ca này; giờ cả hai có. */
+  const quiet = execFileSync(process.execPath, [CLI, dir, '--quiet'], { encoding: 'utf8' })
+  assert.match(
+    quiet,
+    /không tìm thấy file luật nào/,
+    '--quiet là đường CI - nuốt lời khai "chưa kiểm được gì" thì bản sửa chỉ đẹp ở lệnh gõ tay'
+  )
 })
 
 test('có file luật thật thì vẫn in Đạt như cũ', () => {
