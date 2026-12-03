@@ -3,6 +3,7 @@ name: <ten-file-khong-duoi-md>
 description: <một câu - đây là thứ quyết định ghi nhớ này có được nạp đúng lúc hay không>
 metadata:
   type: <user | feedback | project | reference>
+  contract: lessons v1
 ---
 
 <Ai chốt, ngày nào, nói gì. Trích nguyên văn nếu có.>

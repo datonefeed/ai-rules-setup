@@ -11,12 +11,12 @@ import { checkMemory } from '../scripts/check-memory-links.mjs'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CLI = join(ROOT, 'scripts', 'check-memory-links.mjs')
 
-function memo(name, { description = 'mô tả ngắn', type = 'feedback', body = '' } = {}) {
+function memo(name, { description = 'mô tả ngắn', type = 'feedback', body = '', extraMeta = '' } = {}) {
   return `---
 name: ${name}
 description: ${description}
 metadata:
-  type: ${type}
+  type: ${type}${extraMeta ? '\n' + extraMeta : ''}
 ---
 
 ${body || 'Nội dung.\n\n**Why:** lý do.\n\n**How to apply:** cách áp dụng.'}
@@ -159,4 +159,37 @@ test('ví dụ booking-app có đúng các vấn đề cài sẵn', () => {
     'ghi nhớ thiếu lý do cài sẵn phải còn, ở mức NHẮC'
   )
   assert.equal(runCli(dir), 1, 'bài tập phải còn đỏ - nếu không thì không còn gì để làm')
+})
+
+/* ========================================================= hợp đồng lessons (v0.3.0) */
+
+test('hợp đồng lessons: khai version LẠ thì ĐỎ và không kiểm tiếp file đó', () => {
+  const dir = makeMemoryDir({
+    'la.md': memo('la', { extraMeta: '  contract: lessons v9', body: 'thân, không có Why' }),
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 1, 'version lạ phải ĐỎ')
+  const whyNoise =
+    r.errors.filter((e) => e.kind === 'no-why').length +
+    r.warnings.filter((w) => w.kind === 'no-why').length
+  assert.equal(
+    whyNoise,
+    0,
+    'đã dừng ở hợp đồng thì KHÔNG báo thêm lỗi nội dung - báo thêm là chỉ người đọc đi sửa cái sai'
+  )
+})
+
+test('hợp đồng lessons: khai ĐÚNG version thì kiểm bình thường', () => {
+  const dir = makeMemoryDir({
+    'ok.md': memo('ok', { extraMeta: '  contract: lessons v1' }),
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 0)
+})
+
+test('hợp đồng lessons: KHÔNG khai thì im lặng coi là v1', () => {
+  /* Nhắc từng file một thì cả kho ghi nhớ thành một trang cảnh báo, và người ta tắt công cụ. */
+  const dir = makeMemoryDir({ 'cu.md': memo('cu') })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 0)
 })

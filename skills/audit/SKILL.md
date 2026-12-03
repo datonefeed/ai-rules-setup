@@ -6,10 +6,13 @@ context: fork
 agent: Explore
 effort: high
 paths: AGENTS.md, CLAUDE.md, **/AGENTS.md, **/CLAUDE.md, GEMINI.md, .cursorrules
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" *) Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" *)
 ---
 
 # Soi bộ luật hiện tại
+
+<!-- Gợi ý bước tiếp theo, tính sẵn lúc nạp skill. Rỗng = người dùng đã tắt. -->
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" --next rules-to-tests --why "luật kiểm được bằng máy" --exit-zero`
 
 > Skill này chạy trong **ngữ cảnh tách riêng** (`context: fork`): nó không mang theo lịch sử phiên
 > của bạn, nên nó không bị dẫn dắt bởi việc bạn đang làm dở. Nó chỉ đọc; mọi việc sửa là của bạn,
@@ -110,3 +113,19 @@ trần trụi - luật không có lý do là luật sẽ bị bỏ qua, và nh�
 | Quyết định nghiệp vụ để ở đâu | [project-docs.md](../../references/project-docs.md) |
 
 > Đường dẫn tuyệt đối khi đang chạy trong Claude Code: `${CLAUDE_PLUGIN_ROOT}/references/<tên>.md`.
+
+---
+
+## Luật nào trong bộ này nên thành bài kiểm
+
+Khi báo cáo, đánh dấu riêng những luật **kiểm được bằng máy** - cấm một mẫu, bắt buộc một mẫu, hai
+nơi phải giống hệt, một ngưỡng. Luật kiểm được mà vẫn nằm trong văn bản là luật sẽ bị phá tiếp,
+vì không có gì đỏ khi ai đó quên.
+
+Đừng đánh dấu luật phải **hiểu ý định** mới phán được ("đặt tên cho dễ hiểu") - đóng đinh loại đó
+sinh ra cảnh báo giả, và cảnh báo giả bị tắt trong tuần đầu.
+
+Có ít nhất một luật kiểm được thì nhắc một dòng:
+
+Dòng gợi ý đã được tính sẵn ở đầu skill này. In nó ra **khi có ít nhất một luật kiểm được bằng
+máy**. Phần chèn rỗng thì đừng in - người dùng đã tắt gợi ý.

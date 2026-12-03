@@ -37,6 +37,9 @@ const failExit = (code) => process.exit(ARGV_EXIT_ZERO ? 0 : code)
 
 const VALID_TYPES = ['user', 'feedback', 'project', 'reference']
 
+/** Hợp đồng file cho một ghi nhớ - xem docs/interop.md. Khai trong `metadata.contract`. */
+export const LESSONS_CONTRACT = 'lessons v1'
+
 const HELP = `check-memory-links.mjs - kiểm kho ghi nhớ của agent
 
   node scripts/check-memory-links.mjs <thư-mục> [tuỳ chọn]
@@ -152,6 +155,22 @@ export function checkMemory(dir, { index = 'MEMORY.md', checkIndex = true, stric
         })
       } else if (fm.description.length > 200) {
         warnings.push({ file, kind: 'long-description', message: `description dài ${fm.description.length} ký tự` })
+      }
+
+      /* Hợp đồng file (docs/interop.md). Thiếu khai: im lặng coi là v1 - ghi nhớ viết trước
+         v0.3.0 không có khoá này, và nhắc từng file một thì cả kho thành một trang cảnh báo.
+         Khai LẠ: ĐỎ, vì một định dạng khác có thể đặt "Why" ở chỗ khác, và kiểm nó bằng luật cũ
+         cho ra "đạt" trên thứ chưa ai đọc. */
+      const contract = fm['metadata.contract']
+      if (contract !== undefined && contract !== LESSONS_CONTRACT) {
+        errors.push({
+          file,
+          kind: 'bad-contract',
+          message:
+            `khai contract "${contract}", công cụ này chỉ đọc được "${LESSONS_CONTRACT}" - ` +
+            'không kiểm file này, vì kiểm bằng luật cũ cho ra kết quả trông đúng mà sai',
+        })
+        continue
       }
 
       const type = fm['metadata.type'] ?? fm.type
