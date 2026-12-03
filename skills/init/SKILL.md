@@ -39,6 +39,11 @@ chạy** → sổ quyết định có ngày → ghi nhớ có ngày → hỏi ng
 Việc phân xử giao được cho agent `ai-rules-setup:rules-arbiter` - nó chỉ đọc, đưa ra kết luận kèm
 bằng chứng, không sửa gì.
 
+**Gọi agent ở TIỀN CẢNH** - chờ nó trả lời ngay trong lượt này, đừng cho chạy nền. Quyền miễn hỏi của
+skill chỉ có hiệu lực trong lượt đã gọi skill; agent chạy nền trả kết quả ở lượt SAU, và lúc đó
+lệnh script ở bước cuối bị từ chối khi không ai duyệt (`claude -p`, CI). Một người dùng thử gặp
+đúng chuyện đó: bước `check-parity` cuối Pha 3 và lần `rule-lint` chạy lại đều không chạy được.
+
 Khung file nguồn: [AGENTS.template.md](../../templates/AGENTS.template.md).
 Thứ gì thuộc tầng nào: [what-goes-where.md](../../references/what-goes-where.md).
 

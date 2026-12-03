@@ -137,6 +137,17 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
   sẵn. Câu cũ "mọi bước chỉ đọc chạy trong `-p` như tương tác" là sai.
 - `trio-hint.mjs`: chú thích còn ghi "một dòng" - sửa thành một lời hai dòng.
 
+### Sửa sau lượt dùng thử lần 4 (cùng ngày, chạy mù bằng `claude -p`)
+
+- **Dấu version ghi nhớ đặt sai chỗ** (`contract:` ở cấp cao nhất thay vì `metadata.contract`) nay là
+  LỖI. Trước đó file bị đọc như `lessons v1` trong im lặng - lượt thử đặt `lessons v9` và nhận "Đạt.".
+- **Gọi agent ở TIỀN CẢNH.** Quyền miễn hỏi của skill chỉ có hiệu lực trong lượt đã gọi skill;
+  agent chạy nền trả kết quả ở lượt sau, và script ở bước cuối bị từ chối khi chạy `claude -p` -
+  lượt thử gặp ở `check-parity` cuối Pha 3 và `rule-lint` sau `rule-breaker`. Năm skill giao việc
+  cho agent đều dặn; bộ kiểm dùng chung v12 canh.
+- Gợi ý chéo: "(nếu chưa cài: …)" thay cho "(chưa cài: …)" - lệnh cài chỉ dành cho ai chưa cài.
+  Phần chèn "không có lời gợi ý nào" mới là đã tắt (Claude Code có thể nối thêm dòng hệ thống).
+
 ## [0.2.0] - 2026-12-02
 
 Đóng gói lại thành **plugin Claude Code**. Mỗi chức năng thành một lệnh riêng, thay cho một file

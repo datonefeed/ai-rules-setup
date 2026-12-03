@@ -276,3 +276,30 @@ test('CLI: kho ghi nhớ CÓ ghi nhớ thật thì KHÔNG kêu "chưa kiểm đ�
   assert.ok(!/chưa kiểm được gì/.test(r.out), r.out)
   assert.match(r.out, /Đạt\./)
 })
+
+test('dấu version đặt SAI CHỖ (cấp cao nhất thay vì metadata.contract) là LỖI, không đọc như v1', () => {
+  /* Một người dùng thử đặt `contract: lessons v9` ở cấp cao nhất và nhận "Đạt." - file bị đọc như
+     v1 trong im lặng. Người viết đã cố khai version, nên im ở đây là đọc trái ý họ. */
+  const dir = makeMemoryDir({
+    'MEMORY.md': '- [A](a.md) - hook\n',
+    'a.md': `---
+name: a
+description: mô tả
+contract: lessons v9
+metadata:
+  type: feedback
+---
+
+Nội dung.
+
+**Why:** lý do.
+
+**How to apply:** cách.
+`,
+  })
+  const r = checkMemory(dir)
+  const bad = r.errors.find((e) => e.file === 'a.md' && /cấp cao nhất/.test(e.message))
+  assert.ok(bad, JSON.stringify(r.errors))
+  assert.match(bad.message, /metadata\.contract/)
+  assert.equal(runCliFull(dir).code, 1)
+})

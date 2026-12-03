@@ -11,7 +11,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/check-single-source.mjs"
 
 # Soi bộ luật hiện tại
 
-<!-- Gợi ý bước tiếp theo, tính sẵn lúc nạp skill. Rỗng = người dùng đã tắt. -->
+<!-- Gợi ý bước tiếp theo, tính sẵn lúc nạp skill. Không có lời gợi ý nào = người dùng đã tắt. -->
 !`node "${CLAUDE_PLUGIN_ROOT}/scripts/trio-hint.mjs" --next rules-to-tests --why "luật kiểm được bằng máy" --exit-zero`
 
 > Skill này chạy trong **ngữ cảnh tách riêng** (`context: fork`): nó không mang theo lịch sử phiên
@@ -76,6 +76,11 @@ câu trả lời. Báo cả hai.
 Đầy đủ, kèm ví dụ ngược: [arbitration.md](../../references/arbitration.md). Việc phân xử giao được
 cho agent `ai-rules-setup:rules-arbiter` - nó chỉ đọc, không sửa.
 
+**Gọi agent ở TIỀN CẢNH** - chờ nó trả lời ngay trong lượt này, đừng cho chạy nền. Quyền miễn hỏi của
+skill chỉ có hiệu lực trong lượt đã gọi skill; agent chạy nền trả kết quả ở lượt SAU, và lúc đó
+lệnh script ở bước cuối bị từ chối khi không ai duyệt (`claude -p`, CI). Một người dùng thử gặp
+đúng chuyện đó: bước `check-parity` cuối Pha 3 và lần `rule-lint` chạy lại đều không chạy được.
+
 > Bảng trên viết thẳng vào đây, không chỉ nằm sau liên kết, vì skill này chạy trong ngữ cảnh tách
 > riêng và có thể **không mở được file ngoài thư mục dự án**.
 
@@ -128,7 +133,8 @@ sinh ra cảnh báo giả, và cảnh báo giả bị tắt trong tuần đầu.
 Có ít nhất một luật kiểm được thì nhắc một dòng:
 
 Dòng gợi ý đã được tính sẵn ở đầu skill này. In nó ra **khi có ít nhất một luật kiểm được bằng
-máy**. Phần chèn rỗng thì đừng in - người dùng đã tắt gợi ý.
+máy**. Phần chèn không có lời gợi ý nào (có khi chỉ còn một dòng hệ thống kiểu `Shell cwd was reset`) thì
+người dùng đã tắt gợi ý: đừng in, và cũng **đừng nói** là đã tắt.
 
 ---
 

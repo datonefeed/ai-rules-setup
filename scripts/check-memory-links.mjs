@@ -161,6 +161,23 @@ export function checkMemory(dir, { index = 'MEMORY.md', checkIndex = true, stric
          v0.3.0 không có khoá này, và nhắc từng file một thì cả kho thành một trang cảnh báo.
          Khai LẠ: ĐỎ, vì một định dạng khác có thể đặt "Why" ở chỗ khác, và kiểm nó bằng luật cũ
          cho ra "đạt" trên thứ chưa ai đọc. */
+      /* Dấu version đặt SAI CHỖ - `contract:` ở cấp cao nhất thay vì trong `metadata`. Trước đây nó
+         bị bỏ qua và file được đọc như v1 mà không ai nói gì: một người dùng thử đặt
+         `contract: lessons v9` ở cấp cao nhất và nhận "Đạt.". Đó đúng là lớp sai nguy hiểm nhất của
+         docs/interop.md - đọc một định dạng lạ bằng luật cũ. Người viết đã CỐ khai version, nên
+         im ở đây là đọc trái ý họ. */
+      if (fm.contract !== undefined) {
+        errors.push({
+          file,
+          kind: 'bad-contract',
+          message:
+            `dấu version "${fm.contract}" đặt ở cấp cao nhất của frontmatter - phải nằm trong ` +
+            '`metadata.contract`. Đặt sai chỗ thì công cụ không thấy nó và sẽ đọc file như ' +
+            `"${LESSONS_CONTRACT}"; không kiểm file này cho tới khi sửa`,
+        })
+        continue
+      }
+
       const contract = fm['metadata.contract']
       if (contract !== undefined && contract !== LESSONS_CONTRACT) {
         errors.push({
