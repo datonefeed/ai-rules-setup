@@ -178,6 +178,11 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
 
 - `docs/interop.md` (dùng chung): `forbid` đỏ ở bất kỳ cách đọc nào; `identical` so byte.
 
+### Sửa sau lượt kiểm cuối trước phát hành (2026-12-04)
+
+- `docs/interop.md` (dùng chung): năm cách đọc của `forbid`, `identical` so byte trừ CRLF / khoảng trắng
+  cuối file, khuôn `Chạy kiểm` đầy đủ.
+
 ### Đã biết, dự kiến sửa ở 0.3.1
 
 Không lỗi nào còn mở cho gói này; giới hạn có chủ ý ở `docs/known-issues.md`.
