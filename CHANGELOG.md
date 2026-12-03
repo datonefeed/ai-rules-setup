@@ -163,6 +163,12 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
 - Viết lại một câu chú thích trong `hooks/rules-drift-warning.mjs` chép nguyên văn lời gọi bị cấm -
   phép canh hook nay dò cả chú thích.
 
+### Sửa sau lượt kiểm độc lập (cùng ngày)
+
+- Bảng ở `AGENTS.md` nói đúng phép canh `.md` bắt được gì: chèn nhầm ≥ 120 ký tự đầu / cuối file hoặc
+  làm gãy dòng bảng - **có**; `$&`, `$$`, đoạn ngắn giữa đoạn văn - **không**.
+- `docs/interop.md` (dùng chung) nói đúng khuôn dòng `Chạy kiểm` và cách `rule-lint` xử lý chú thích.
+
 ### Đã biết, dự kiến sửa ở 0.3.1
 
 Không lỗi nào còn mở cho gói này; giới hạn có chủ ý ở `docs/known-issues.md`.
