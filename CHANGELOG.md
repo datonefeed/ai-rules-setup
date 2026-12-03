@@ -54,6 +54,51 @@ nhau bằng **một dòng chữ** thay vì gọi nhau.
 - `audit` đánh dấu riêng những luật **kiểm được bằng máy**, và gợi ý một dòng sang
   `/rules-to-tests:new`. Không đánh dấu luật phải hiểu ý định mới phán được.
 
+### Sửa sau vòng duyệt độc lập (cùng ngày)
+
+Một người duyệt chưa từng thấy bộ này đã chạy thật, cố ý phá code **14 lần** để xem bài kiểm có
+đỏ không, và tìm ra **sáu đường cho ra kết quả xanh trên thứ đang hỏng**. Sáu đường đó nay đều đỏ,
+và mỗi đường có một bài kiểm riêng.
+
+- **Năm file chép tay giữa ba repo, chỉ MỘT được canh.** `sharedSha` nay băm **cả sáu**
+  (`skill-suite.mjs`, `feature-usage.mjs`, `trio-hint.test.mjs`, `interop.md`, `roadmap.md`,
+  `trio-hint.mjs`). Trước đó: sửa `interop.md`, `roadmap.md`, `trio-hint.mjs` hay
+  `feature-usage.mjs` - cả bộ vẫn xanh.
+- **`scripts:` là danh sách chép tay, không ai soát nó phủ hết thư mục.** Thêm một script mới mà
+  quên khai = không phép kiểm nào chạm tới nó. Nay có bài kiểm so danh sách với `readdirSync`.
+- **`AGENTS.md` khai sai hai lần** ở chính mục "nói thẳng chỗ chưa canh được": nó liệt kê hai
+  file trong khi có năm, và khai `feature-usage.mjs` được `suiteSha` canh - không hề. Mục đó là
+  tài sản lớn nhất của bộ và mất giá ngay khi liệt kê thiếu, nên nay nó ghi cả hai lỗi cũ.
+- **`scripts/trio-hint.mjs` không có một bài kiểm nào**, trong khi chú thích đầu file tự khai
+  *"cái 'không in gì' kiểm được bằng bài kiểm"*. Nay có `tests/trio-hint.test.mjs` (9 ca).
+- **Khoá `statusMessage` trong `hooks.json` không có trong bảng tính năng đã kiểm chứng** - vi
+  phạm chính luật số 1 phần plugin của repo. Đã gỡ, và thêm danh sách trắng khoá hook để không tái.
+- **Danh sách khoá hợp lệ của mục `plugins[]` đã lỗi thời** so với `marketplace-reference.md`:
+  thiếu `tags`, `relevance`, `dependencies`, `engines`, `defaultEnabled`, `displayName`,
+  `metadata`, `headers`, `headersHelper`. `tags` đang được dùng thật, nên bài kiểm sẽ ĐỎ OAN -
+  đúng lớp lỗi nó được viết ra để chống.
+- **Bài kiểm "con số trong tài liệu khớp số thật" không quét `README.vi.md`**, nên sau khi README
+  chuyển sang tiếng Anh thì một nửa tài liệu nằm ngoài tầm. Đã thêm vào danh sách quét.
+- **Job CI tên "claude plugin validate" không bao giờ đỏ được** - runner mặc định không có lệnh
+  `claude` nên nó luôn rơi vào nhánh bỏ qua. Tên bước nay nói đúng điều đó, và câu in ra nói rõ
+  **"KHÔNG kiểm gì cả"**. Bỏ luôn mấy dòng `echo "exit=$?"` là code chết dưới `bash -e`.
+- **Số phiên bản tối thiểu cho lệnh cài một bước sai ở bản tiếng Anh**: ghi 2.1.292, tài liệu
+  chính thức và bảng tự khai của repo đều ghi **2.1.275**.
+- `docs/interop.md` khai *"thiếu dấu version thì NHẮC"* trong khi `check-memory-links` im lặng
+  (có lý do: một kho ghi nhớ có hàng chục file). Nay có bảng nói rõ bên nào nói, bên nào im, vì sao.
+- `docs/roadmap.md` khai "giống hệt ba repo" nhưng trỏ tới hai file chỉ tồn tại ở 1/3 repo.
+- Công tắc `PLUGIN_TRIO_HINTS=0` tắt **dòng gợi ý**, không tắt được phần văn trong skill - README
+  nay nói rõ, và nói đặt biến ở đâu. Thêm cảnh báo đừng đăng ký hai marketplace cho một plugin.
+- `trio-hint.mjs`: `calledDirectly` so **đường dẫn đầy đủ** thay vì đuôi tên file (một file
+  khởi chạy tên `hint.mjs` làm module tự chạy khi chỉ được import).
+
+- **`check-single-source` nuốt im lặng cờ gõ sai** (`--kkk` → thoát 0), trong khi bốn script
+  anh em đều thoát 2 và `check-parity` còn ghi hẳn lý do: *"hai script cùng gói mà hai chuẩn xử
+  lý đối số chính là hai bản lệch nhau"*. Đúng script này là ngoại lệ. Nay thoát 2.
+- **`check-single-source` in "Đạt." trên vùng quét RỖNG** - 0 file luật vẫn báo đạt. Hai gói anh
+  em cấm chuyện này bằng chữ in đậm (`rule-lint` bắt buộc khai `allowEmpty`, `check-memory-links`
+  thì ĐỎ). Nay nó nói rõ chưa kiểm được gì, và không in "Đạt".
+
 ## [0.2.0] - 2026-12-02
 
 Đóng gói lại thành **plugin Claude Code**. Mỗi chức năng thành một lệnh riêng, thay cho một file

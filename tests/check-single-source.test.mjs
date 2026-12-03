@@ -165,3 +165,33 @@ test('ví dụ booking-app có đúng vấn đề cài sẵn', () => {
   assert.equal(r.violations[0].file, 'CLAUDE.md')
   assert.equal(runCli(example), 1)
 })
+
+/* ================================================= hai đường xanh giả (v0.3.0)
+ *
+ * Cả hai do một người duyệt độc lập tìm ra bằng cách CHẠY, không bằng cách đọc bài kiểm. Cả hai
+ * đều là thứ hai gói anh em cấm bằng chữ in đậm, và đúng script này là ngoại lệ.
+ */
+
+test('cờ gõ sai phải thoát 2, không được nuốt im lặng', () => {
+  const dir = makeProject({ 'AGENTS.md': 'luật thật\n', 'CLAUDE.md': '@AGENTS.md\n' })
+  let code = 0
+  try {
+    execFileSync(process.execPath, [CLI, dir, '--khong-co-co-nay'], { encoding: 'utf8', stdio: 'pipe' })
+  } catch (err) {
+    code = err.status
+  }
+  assert.equal(code, 2, 'một cờ gõ sai mà im lặng cho qua là công cụ tự tắt mà không ai biết')
+})
+
+test('0 file luật thì KHÔNG in "Đạt" - chưa kiểm được gì thì đừng xác nhận', () => {
+  const dir = makeProject({ 'ghi-chu.txt': 'không phải file luật\n' })
+  const out = execFileSync(process.execPath, [CLI, dir], { encoding: 'utf8' })
+  assert.match(out, /không tìm thấy file luật nào/)
+  assert.ok(!/Đạt\./.test(out), 'quét 0 file mà báo Đạt là xanh giả: ' + out)
+})
+
+test('có file luật thật thì vẫn in Đạt như cũ', () => {
+  const dir = makeProject({ 'AGENTS.md': 'luật thật của dự án\n' })
+  const out = execFileSync(process.execPath, [CLI, dir], { encoding: 'utf8' })
+  assert.match(out, /Đạt\./)
+})
