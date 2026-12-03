@@ -169,6 +169,8 @@ test('hợp đồng lessons: khai version LẠ thì ĐỎ và không kiểm ti�
   })
   const r = checkMemory(dir, { checkIndex: false })
   assert.equal(r.errors.filter((e) => e.kind === 'bad-contract').length, 1, 'version lạ phải ĐỎ')
+  /* interop.md đòi câu báo nói phải NÂNG cái gì - một người dùng thử thấy câu cũ không nói. */
+  assert.match(r.errors.find((e) => e.kind === 'bad-contract').message, /Nâng plugin ai-rules-setup/)
   const whyNoise =
     r.errors.filter((e) => e.kind === 'no-why').length +
     r.warnings.filter((w) => w.kind === 'no-why').length

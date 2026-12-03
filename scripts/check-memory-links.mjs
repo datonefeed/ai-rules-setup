@@ -168,7 +168,9 @@ export function checkMemory(dir, { index = 'MEMORY.md', checkIndex = true, stric
           kind: 'bad-contract',
           message:
             `khai contract "${contract}", công cụ này chỉ đọc được "${LESSONS_CONTRACT}" - ` +
-            'không kiểm file này, vì kiểm bằng luật cũ cho ra kết quả trông đúng mà sai',
+            'không kiểm file này, vì kiểm bằng luật cũ cho ra kết quả trông đúng mà sai. ' +
+            'Nâng plugin ai-rules-setup lên bản đọc được định dạng đó, hoặc sửa metadata.contract nếu ghi ' +
+            `nhớ thật sự là "${LESSONS_CONTRACT}"`,
         })
         continue
       }

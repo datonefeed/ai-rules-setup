@@ -33,6 +33,21 @@ Nếu nó thuộc sổ quyết định: ghi vào đó **trước**, rồi ghi nh
 
 ---
 
+## Bước 0.5 - kho ghi nhớ nằm ở đâu
+
+Kho ghi nhớ là thư mục mà agent của bạn **tự nạp mỗi phiên**. Ghi vào chỗ khác thì ghi nhớ không bao
+giờ được đọc - viết cũng như không. Xác định nó TRƯỚC khi viết, và nói ra đường dẫn đó trong báo cáo:
+
+| Trường hợp | Kho là |
+|---|---|
+| Claude Code, kho ghi nhớ tự động | `~/.claude/projects/<project>/memory/`, hoặc thư mục đặt bằng `autoMemoryDirectory` trong settings. Đường dẫn của phiên này thường có sẵn trong ngữ cảnh - dùng đúng nó, đừng tự dựng một thư mục khác |
+| Dự án tự dựng kho (theo `/ai-rules-setup:init`) | đúng thư mục mà file luật nguồn của dự án trỏ tới |
+| Công cụ agent khác | thư mục ghi nhớ của công cụ đó |
+
+Không xác định được thì **hỏi**, đừng đoán. Một người dùng thử độc lập thấy bước kiểm của skill này
+chạy ở `memory/` trong thư mục làm việc - một thư mục không tồn tại - rồi báo "không phải thư mục",
+trong khi ghi nhớ được ghi ở kho tự động. Kiểm một chỗ, ghi một chỗ.
+
 ## Bước 1 - viết
 
 Chép [memory-note.template.md](../../templates/memory-note.template.md) và điền. Bốn phần, thiếu
@@ -77,16 +92,17 @@ Script chỉ nhận dòng ở **dạng liên kết markdown**. Viết bằng g�
 
 ---
 
-## Bước 3 - kiểm
+## Bước 3 - kiểm, SAU khi đã ghi
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" memory --exit-zero`
-
-Kết quả trên là của thư mục `memory/` trong thư mục làm việc hiện tại. Kho của bạn ở chỗ khác thì
-chạy lại với đúng đường dẫn:
+Chạy trên **đúng thư mục kho ở Bước 0.5**, sau khi đã ghi ghi nhớ và thêm dòng mục lục:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-ghi-nhớ>
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-memory-links.mjs" <thư-mục-kho-ở-Bước-0.5>
 ```
+
+Bản trước chèn sẵn phép kiểm này lúc NẠP skill - tức là chạy trước khi ghi nhớ được viết, và trỏ cứng
+vào `memory/` của thư mục làm việc. Kết quả của nó vì thế luôn nói về một kho khác, ở một thời điểm
+khác. Phép kiểm chỉ có nghĩa khi chạy trên đúng thứ vừa ghi.
 
 ---
 
@@ -103,10 +119,15 @@ Bốn kiểu mục rữa của một kho ghi nhớ và cách rà định kỳ:
 
 ---
 
-## Không mở được file tham khảo?
+## Khi chạy không tương tác (`claude -p`, CI)
 
-Thư mục plugin nằm ngoài thư mục làm việc, nên khi chạy không tương tác (`claude -p`, CI) lệnh đọc
-các liên kết `references/`, `templates/`, `docs/` ở trên bị từ chối. Khi đó in file ra bằng:
+**Gọi mọi script của plugin bằng công cụ Bash, mỗi lần MỘT lệnh đơn** - không ghép bằng `&&`, `;`,
+`|`, không `cd` trước, không gọi qua PowerShell. Quyền miễn hỏi của skill này chỉ khai cho lệnh Bash
+đơn dạng `node "${CLAUDE_PLUGIN_ROOT}/scripts/…"`; dạng khác bị từ chối khi không ai duyệt. Một người
+dùng thử trên Windows mất trắng bước kiểm ngược vì model gọi đúng script đó qua PowerShell.
+
+Thư mục plugin nằm ngoài thư mục làm việc, nên lệnh đọc các liên kết `references/`, `templates/`,
+`docs/` ở trên cũng bị từ chối. Khi đó in file ra bằng:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/read-doc.mjs" references/<tên-file>.md
