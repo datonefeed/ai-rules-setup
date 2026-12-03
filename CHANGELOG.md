@@ -174,6 +174,10 @@ phần dưới đây là những lỗi kiểm lại trên code hiện tại thì
 - `docs/interop.md` (dùng chung) nói đúng khuôn dòng `Chạy kiểm`, và nói thẳng giới hạn của việc đoán
   chú thích ở `require`.
 
+### Sửa sau lượt so sánh với bản cũ (cùng ngày)
+
+- `docs/interop.md` (dùng chung): `forbid` đỏ ở bất kỳ cách đọc nào; `identical` so byte.
+
 ### Đã biết, dự kiến sửa ở 0.3.1
 
 Không lỗi nào còn mở cho gói này; giới hạn có chủ ý ở `docs/known-issues.md`.
