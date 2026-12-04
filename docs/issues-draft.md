@@ -1,7 +1,7 @@
 # Năm việc đầu tiên cho người mới - bản nháp
 
 > **Chưa tạo trên GitHub.** File này là nội dung soạn sẵn; tạo issue thì chép từng mục sang, gắn
-> nhãn `good first issue`.
+> đúng nhãn ghi ở dòng "Nhãn" của mục đó (bảng nhãn ở docs/labels.md).
 
 Mỗi mục nói rõ **sửa file nào** và **đạt khi nào**. Không mục nào đòi hiểu cả gói mới làm được.
 
@@ -67,9 +67,9 @@ nhớ **có** trong mục lục nhưng **không ghi nhớ nào** liên kết t�
 ## 4. Khuôn ghi nhớ chưa có chỗ ghi "hết hiệu lực khi nào"
 
 **Mức:** vừa · **File:** `templates/memory-note.template.md`, `references/memory-system.md`,
+(đề xuất đổi `docs/interop.md` - người bảo trì làm)
 
-**Nhãn:** `good first issue`
-`docs/interop.md` (cả ba repo)
+**Nhãn:** `discussion`
 
 `references/memory-system.md` nói ghi nhớ mục rữa theo bốn kiểu, nhưng khuôn không có chỗ nào ghi
 **điều kiện hết hiệu lực**. "Nhớ dùng cổng 3000 lúc chạy thử" đúng cho tới lần đổi cổng, và sau đó
@@ -77,7 +77,8 @@ nó lặng lẽ sai.
 
 **Đạt khi:**
 - khuôn có một trường tuỳ chọn kiểu `metadata.expires_when`;
-- `docs/interop.md` cập nhật ở **cả ba repo** - nó là hợp đồng chung, đổi một bản là lệch;
+- phần đổi hợp đồng ghi rõ trong mô tả PR; người bảo trì đồng bộ `docs/interop.md` sang cả ba repo (file dùng
+  chung, khoá bằng mã băm - người đóng góp KHÔNG tự sửa nó);
 - trường thiếu thì **không** cảnh báo (phần lớn ghi nhớ không hết hạn).
 
 ---
