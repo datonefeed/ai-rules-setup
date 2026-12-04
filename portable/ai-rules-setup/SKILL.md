@@ -4,7 +4,7 @@ description: Tổ chức luật và ghi nhớ cho AI agent trong một dự án 
 license: SEE LICENSE IN LICENSE
 compatibility: Bản rút gọn, một file, không cần công cụ gì. Bản đầy đủ (hai script Node canh một nguồn luật và canh liên kết ghi nhớ, 8 trang tham khảo, 7 mẫu, một dự án mẫu đã cài sẵn lỗi) cần Node 18 trở lên và nằm trong repo gốc.
 metadata:
-  package-version: "0.3.0"
+  package-version: "0.3.1"
   full-package: ai-rules-setup (repo gốc có scripts/, references/, templates/, examples/)
   layers: "3"
 ---

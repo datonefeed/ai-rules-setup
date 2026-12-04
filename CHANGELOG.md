@@ -2,6 +2,16 @@
 
 Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [SemVer](https://semver.org/lang/vi/).
 
+## [0.3.1] - 2026-12-04
+
+Không đổi hành vi của plugin này. Chỉ hai file dùng chung của bộ ba:
+
+- `docs/interop.md`: mô tả luật đọc mới của `parity-table v1` ở html-to-code-handoff (dòng `Chạy kiểm`,
+  bảng trong trích dẫn `>`). Không đổi version hợp đồng.
+- Bộ kiểm dùng chung (người đóng góp): mục đầu CHANGELOG được là `[Unreleased]` trên nhánh phát triển;
+  trên `main`, thẻ, hoặc khi đặt `RELEASE_CHECK` thì vẫn phải là số bản trùng `plugin.json`. Commit đã có thẻ cũng
+  tính là nơi phát hành, và CI chạy cả khi đẩy thẻ `v*`.
+
 ## [0.3.0] - 2026-12-03
 
 Ba plugin thành một bộ: vẫn chạy riêng được, nhưng nối nhau bằng **file có version**, và gợi ý
