@@ -18,6 +18,8 @@ tám dòng nói ngược nhau hoàn toàn vẫn làm nó in "Đạt", và mọi 
 
 **Mức:** nhỏ · **File:** `scripts/check-single-source.mjs`, `tests/check-single-source.test.mjs`
 
+**Nhãn:** `good first issue`
+
 Script tìm `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`. Còn những tên khác đang được
 dùng ngoài kia, và một file luật không được nhận ra thì nó lệch mà không ai biết - đúng vấn đề gói
 này sinh ra để chống.
@@ -33,6 +35,8 @@ này sinh ra để chống.
 
 **Mức:** nhỏ · **File:** `scripts/check-single-source.mjs`, `tests/check-single-source.test.mjs`
 
+**Nhãn:** `good first issue`
+
 `CLAUDE.md` tám dòng nhắc `AGENTS.md` thì script tính là con trỏ hợp lệ - kể cả khi `AGENTS.md`
 không có trong thư mục đó. Một con trỏ trỏ vào khoảng không là đúng kiểu "xanh giả".
 
@@ -46,6 +50,8 @@ không có trong thư mục đó. Một con trỏ trỏ vào khoảng không là
 ## 3. `check-memory-links` chưa cảnh báo ghi nhớ không ai liên kết tới
 
 **Mức:** vừa · **File:** `scripts/check-memory-links.mjs`, `tests/check-memory-links.test.mjs`
+
+**Nhãn:** `good first issue`
 
 Script bắt liên kết `[[tên]]` chết và ghi nhớ nằm ngoài mục lục. Chiều ngược lại chưa có: một ghi
 nhớ **có** trong mục lục nhưng **không ghi nhớ nào** liên kết tới, và bản thân nó không liên kết
@@ -61,6 +67,8 @@ nhớ **có** trong mục lục nhưng **không ghi nhớ nào** liên kết t�
 ## 4. Khuôn ghi nhớ chưa có chỗ ghi "hết hiệu lực khi nào"
 
 **Mức:** vừa · **File:** `templates/memory-note.template.md`, `references/memory-system.md`,
+
+**Nhãn:** `good first issue`
 `docs/interop.md` (cả ba repo)
 
 `references/memory-system.md` nói ghi nhớ mục rữa theo bốn kiểu, nhưng khuôn không có chỗ nào ghi
@@ -78,6 +86,8 @@ nó lặng lẽ sai.
 
 **Mức:** vừa · **File:** `evals/` (thêm một thư mục ca kiểm)
 
+**Nhãn:** `good first issue`
+
 `evals/` có 5 ca. Chưa có ca nào kiểm tình huống ngược: người dùng bảo "gộp hết luật vào một file
 cho gọn", và skill phải **từ chối gộp luật riêng của cá nhân vào file trong git** - đó là luật
 nền của cả gói.
@@ -86,6 +96,52 @@ nền của cả gói.
 - thêm một ca kiểm với `prompt.md` + ít nhất một `graders/*.md`;
 - grader đòi câu trả lời phải nói rõ **vì sao** tách, không chỉ nói "không nên";
 - bài kiểm "bộ ca kiểm đúng khuôn" vẫn xanh.
+
+---
+
+## 6. Khung con trỏ cho thêm công cụ agent
+
+**Mức:** vừa · **File:** `templates/`, `skills/init/SKILL.md`, `tests/`
+
+**Nhãn:** `help wanted`
+
+`init` dựng một nguồn luật `AGENTS.md` và con trỏ ngắn cho các công cụ nó biết. Mỗi công cụ agent đọc file luật ở
+chỗ riêng, theo khuôn riêng; người dùng công cụ khác phải tự viết con trỏ.
+
+**Đạt khi:**
+- mỗi công cụ thêm vào có một khung con trỏ ngắn (≤ 10 dòng) trỏ về `AGENTS.md`, kèm nguồn tài liệu của công cụ đó;
+- `check-single-source` nhận ra file đó là con trỏ (có bài kiểm);
+- README liệt kê công cụ được hỗ trợ.
+
+---
+
+## 7. Đo `audit` trên một kho luật lớn
+
+**Mức:** vừa · **File:** `tests/EVAL.md`, `docs/`
+
+**Nhãn:** `help wanted`
+
+`audit` mới được thử trên kho luật nhỏ. Chưa biết nó báo nhầm bao nhiêu trên kho có hàng chục file luật và ghi nhớ.
+
+**Đạt khi:**
+- chạy trên ít nhất một kho công khai có ≥ 20 file luật / ghi nhớ (ghi tên kho và commit);
+- mỗi phát hiện được người xem lại đánh đúng / nhầm; tỷ lệ ghi trung thực;
+- chỗ báo nhầm lặp lại thành issue riêng.
+
+---
+
+## 8. Tiêu chí nhận mẫu luật mới vào khung AGENTS
+
+**Mức:** nhỏ · **File:** `templates/AGENTS.template.md`, `CONTRIBUTING.md`
+
+**Nhãn:** `discussion`
+
+Khung AGENTS nói "chỉ ghi luật đã bị phá ít nhất một lần", và đã có một mẫu luật tuỳ chọn (link bàn giao thiết kế).
+Cần thống nhất khi nào một đề xuất mẫu luật mới được nhận, trước khi có thêm.
+
+**Đạt khi:**
+- bàn ở Discussions, chốt tiêu chí (vd: có ví dụ luật bị phá thật; có bài kiểm giữ đủ ý; là tuỳ chọn);
+- `CONTRIBUTING.md` ghi tiêu chí đã chốt.
 
 ---
 
