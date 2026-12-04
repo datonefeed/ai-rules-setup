@@ -4,7 +4,16 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo 
 
 ## [Unreleased]
 
-Không đổi hành vi của plugin này. Chỉ các file dùng chung của bộ ba:
+### Thêm
+
+- Khung `templates/AGENTS.template.md`, mục "Luật code": mẫu luật TUỲ CHỌN **"mọi link bàn giao thiết kế
+  đi qua quy trình đối chiếu hành vi trước khi viết code"** - tải file thiết kế về `design/`, lập bảng đối
+  chiếu, có người duyệt, rồi mới dựng; đường bảo đảm là file gốc; không chép link vào repo công khai. Chỉ giữ
+  khi đội đã từng dựng thẳng từ link rồi sót hành vi. Gợi ý `html-to-code-handoff`, không bắt buộc. Bài kiểm
+  `tests/templates.test.mjs` giữ đủ ba ý.
+
+### File dùng chung của bộ ba
+
 
 - `docs/interop.md`: mô tả luật đọc mới của `parity-table v1` ở html-to-code-handoff (dòng `Chạy kiểm`,
   bảng trong trích dẫn `>`). Không đổi version hợp đồng.
