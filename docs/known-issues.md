@@ -3,7 +3,7 @@
 Những chỗ đã biết là chưa đúng ở v0.3.0. Lỗi **nặng** - báo xanh trên thứ hỏng, mất hoặc ghi đè dữ
 liệu người dùng, hay lệnh chính không chạy được - thì được sửa trước khi phát hành, không ghi vào đây.
 
-## Dự kiến sửa ở 0.3.1
+## Còn mở
 
 Không có lỗi vừa hay nhẹ nào còn mở cho gói này sau các lượt dùng thử của v0.3.0 - mọi chỗ tìm thấy
 đã được sửa trong 0.3.0 (xem `CHANGELOG.md`).
