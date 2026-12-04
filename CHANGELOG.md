@@ -9,7 +9,8 @@ Không đổi hành vi của plugin này. Chỉ hai file dùng chung của bộ 
 - `docs/interop.md`: mô tả luật đọc mới của `parity-table v1` ở html-to-code-handoff (dòng `Chạy kiểm`,
   bảng trong trích dẫn `>`). Không đổi version hợp đồng.
 - Bộ kiểm dùng chung (người đóng góp): mục đầu CHANGELOG được là `[Unreleased]` trên nhánh phát triển;
-  trên `main`, thẻ, hoặc khi đặt `RELEASE_CHECK` thì vẫn phải là số bản trùng `plugin.json`.
+  trên `main`, thẻ, hoặc khi đặt `RELEASE_CHECK` thì vẫn phải là số bản trùng `plugin.json`. Commit đã có thẻ cũng
+  tính là nơi phát hành, và CI chạy cả khi đẩy thẻ `v*`.
 
 ## [0.3.0] - 2026-12-03
 
