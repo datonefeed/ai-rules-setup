@@ -237,7 +237,7 @@ Vài giới hạn nhỏ hơn:
   trong cho dễ đọc; kho thật của bạn thường nên để ngoài, vì ghi nhớ là riêng.
 
 **Chạy không tương tác (`claude -p`, CI, agent gọi agent).** Không ai ở đó để duyệt gì, nên ba thứ
-khác đi - đã đo bằng một lượt dùng thử độc lập, không phải đoán:
+khác đi - thấy ở các lượt dùng thử độc lập (CHANGELOG), không phải đoán:
 
 - **Ghi file mặc định bị từ chối.** `init` ghi vào dự án của bạn; `memory` ghi vào kho ghi nhớ của agent, thường nằm NGOÀI dự án
   (với Claude Code là `~/.claude/projects/<project>/memory/`). Chạy với `--permission-mode acceptEdits`, hoặc duyệt

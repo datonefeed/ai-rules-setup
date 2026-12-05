@@ -12,7 +12,7 @@
 
 # ai-rules-setup
 
-**One source of rules, short pointers, and a memory store that does not rot.**
+**One source of rules, short pointers, and a memory store that is checked for rot.**
 
 > **Demo GIF — not recorded yet.** Record a 15–20 second clip following
 > [docs/demo-script.md](docs/demo-script.md), save it as `assets/demo.gif`, and replace this
@@ -204,7 +204,7 @@ Turn it off: `/plugin disable ai-rules-setup`, or delete `hooks/hooks.json` from
 - `claude plugin eval` ships with 5 cases but **has never been run**; see `CHANGELOG.md`.
 
 **Non-interactive runs (`claude -p`, CI, one agent calling another).** Nobody is there to approve
-anything, so three things behave differently - measured, not assumed, by an independent trial run:
+anything, so three things behave differently - seen in independent trial runs (CHANGELOG), not assumed:
 
 - **Writing files is refused by default.** `init` writes into your project; `memory` writes into your agent's memory store, which is usually
   outside the project (for Claude Code, `~/.claude/projects/<project>/memory/`). Run with `--permission-mode acceptEdits`, or
