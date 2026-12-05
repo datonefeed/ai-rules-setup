@@ -129,6 +129,13 @@ for the cases where you already do.
 Saying this plainly is deliberate: a tool that overstates what it guards is worse than no tool,
 because people stop looking.
 
+## Benchmark
+
+There is no benchmark for ai-rules-setup yet, so this README makes no measured claim about how much it helps. What backs the
+behaviour described here is the test suite (`node --test "tests/*.test.mjs"`, no Claude, no network). The one plugin in
+the trio with a measured benchmark is html-to-code-handoff - see its
+[`benchmarks/`](https://github.com/datonefeed/html-to-code-handoff/tree/main/benchmarks).
+
 ## Part of a trio
 
 Three plugins that each run alone and connect through **versioned files**, never by calling each
@@ -147,7 +154,7 @@ other:
 
 | Repo | Use it when |
 |---|---|
-| [html-to-code-handoff](https://github.com/datonefeed/html-to-code-handoff) | A design has to become code and nothing may be dropped quietly |
+| [html-to-code-handoff](https://github.com/datonefeed/html-to-code-handoff) | A design has to become code, and every gap - including places where the design contradicts itself - must reach a person instead of being settled quietly |
 | [rules-to-tests](https://github.com/datonefeed/rules-to-tests) | The same mistake keeps coming back and writing it down again has stopped working |
 | **ai-rules-setup** (this one) | Agent rules have sprawled, or two rule files have drifted apart |
 
