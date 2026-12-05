@@ -103,6 +103,22 @@ node scripts/check-single-source.mjs .
 node scripts/check-memory-links.mjs memory
 ```
 
+
+### Lỗi "Host key verification failed" khi cài hoặc cập nhật
+
+Claude Code tải plugin bằng git: thử SSH trước, SSH hỏng thì tự lùi sang HTTPS - **trừ khi** máy chưa
+từng biết khoá host SSH của GitHub: khi đó nó dừng hẳn ở
+`No ED25519 host key is known for github.com … Host key verification failed`. Thêm khoá một lần, sau
+khi so dấu vân tay với trang chính thức của GitHub ("GitHub's SSH key fingerprints"):
+
+```bash
+ssh-keyscan -t ed25519 github.com > github.key
+ssh-keygen -lf github.key        # phải in đúng dấu vân tay ED25519 GitHub công bố
+cat github.key >> ~/.ssh/known_hosts
+```
+
+Dấu vân tay khác thì KHÔNG thêm. Rồi chạy lại lệnh cài hoặc `claude plugin update`.
+
 ---
 
 ## Bắt đầu nhanh
@@ -221,7 +237,7 @@ Vài giới hạn nhỏ hơn:
   trong cho dễ đọc; kho thật của bạn thường nên để ngoài, vì ghi nhớ là riêng.
 
 **Chạy không tương tác (`claude -p`, CI, agent gọi agent).** Không ai ở đó để duyệt gì, nên ba thứ
-khác đi - đã đo bằng một lượt dùng thử độc lập, không phải đoán:
+khác đi - thấy ở các lượt dùng thử độc lập (CHANGELOG), không phải đoán:
 
 - **Ghi file mặc định bị từ chối.** `init` ghi vào dự án của bạn; `memory` ghi vào kho ghi nhớ của agent, thường nằm NGOÀI dự án
   (với Claude Code là `~/.claude/projects/<project>/memory/`). Chạy với `--permission-mode acceptEdits`, hoặc duyệt
@@ -259,6 +275,13 @@ nối hai bên ở [references/keeping-rules-alive.md](references/keeping-rules-
 
 ---
 
+## Benchmark
+
+ai-rules-setup chưa có benchmark, nên README này không đưa ra con số nào về việc gói giúp được bao nhiêu. Thứ đứng sau các hành vi
+mô tả ở đây là bộ bài kiểm (`node --test "tests/*.test.mjs"`, không cần Claude, không cần mạng). Trong bộ ba, gói duy nhất
+có benchmark đã đo là html-to-code-handoff - xem
+[`benchmarks/`](https://github.com/datonefeed/html-to-code-handoff/tree/main/benchmarks).
+
 ## Bộ ba
 
 Ba plugin, mỗi cái **chạy đủ một mình**, nối nhau bằng **file có version** chứ không gọi nhau:
@@ -276,7 +299,7 @@ Ba plugin, mỗi cái **chạy đủ một mình**, nối nhau bằng **file có
 
 | Repo | Dùng khi |
 |---|---|
-| [html-to-code-handoff](https://github.com/datonefeed/html-to-code-handoff) | một bản thiết kế phải thành code mà không được rơi mất gì |
+| [html-to-code-handoff](https://github.com/datonefeed/html-to-code-handoff) | một bản thiết kế phải thành code, và mọi chỗ hở - kể cả chỗ bản thiết kế tự mâu thuẫn - phải tới tay người quyết thay vì bị tự chọn im lặng |
 | [rules-to-tests](https://github.com/datonefeed/rules-to-tests) | cùng một lỗi quay lại mãi, và viết vào tài liệu thêm lần nữa đã hết tác dụng |
 | **ai-rules-setup** (repo này) | luật cho agent đã phình to, hoặc hai file luật đã lệch nhau |
 

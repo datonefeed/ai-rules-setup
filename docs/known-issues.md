@@ -9,7 +9,8 @@ Không có lỗi vừa hay nhẹ nào còn mở cho gói này sau các lượt d
 đã được sửa trong 0.3.0 (xem `CHANGELOG.md`).
 
 Lỗi chung của cả bộ - nằm ở file dùng chung `docs/interop.md` - được ghi ở `known-issues.md` của
-`html-to-code-handoff` (gợi ý bước tiếp: chỉ ba skill có, trong khi tài liệu nói "mỗi cái").
+`html-to-code-handoff` (gợi ý bước tiếp: chỉ ba skill có, trong khi tài liệu nói "mỗi cái"). Giới hạn của
+bài kiểm dùng chung "không link artifact có id" (dạng link nó không bắt) ghi ở K20 của `html-to-code-handoff`.
 
 ## Giới hạn có chủ ý
 
