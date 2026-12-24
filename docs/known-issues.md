@@ -5,8 +5,11 @@ liệu người dùng, hay lệnh chính không chạy được - thì được 
 
 ## Còn mở
 
-Không có lỗi vừa hay nhẹ nào còn mở cho gói này sau các lượt dùng thử của v0.3.0 - mọi chỗ tìm thấy
-đã được sửa trong 0.3.0 (xem `CHANGELOG.md`).
+- **K1 (nhẹ).** `check-single-source` với thư mục quét có dấu `/` ở cuối, hoặc là `./`, in tên file ở gốc thành
+  `/CLAUDE.md` trong lỗi "không có nguồn" (khoá nhóm so chuỗi thô với thư mục gốc). Kết quả đúng / sai vẫn đúng, chỉ
+  tên in ra lệch. *Cách tránh:* bỏ dấu `/` cuối, hoặc truyền `.`. Tìm ra trong bài thi bug nội bộ (2026-12-24).
+
+Các lỗi khác tìm thấy trong các lượt dùng thử và bài thi bug đã được sửa (xem `CHANGELOG.md`).
 
 Lỗi chung của cả bộ - nằm ở file dùng chung `docs/interop.md` - được ghi ở `known-issues.md` của
 `html-to-code-handoff` (gợi ý bước tiếp: chỉ ba skill có, trong khi tài liệu nói "mỗi cái"). Giới hạn của

@@ -35,6 +35,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo 
 - **File ghi nhớ có BOM** (PowerShell 5.1 ghi mặc định) bị báo "thiếu khối frontmatter". Nay bỏ BOM trước khi đọc.
 - **Ghi nhớ chỉ tự trỏ tới chính nó** không bị gọi là mồ côi, dù "mồ côi" nghĩa là không ai khác trỏ tới.
 
+`check-single-source`, cùng bài thi:
+
+- **`--source` với tên file ngoài danh sách công cụ** (vd `RULES.md`) thì file nguồn không bao giờ được quét: bản chép
+  tay 31 dòng cạnh nó chỉ ra một câu NHẮC sai rồi "Đạt". Nay luôn quét cả tên đã khai bằng `--source`. Lỗi nhẹ cùng
+  đợt: `docs/known-issues.md` K1.
+
 ### File dùng chung của bộ ba
 
 - Bộ kiểm dùng chung (v17, v20): hook `UserPromptSubmit` không được chặn (không `decision`, không khoá `continue`,
