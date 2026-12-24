@@ -25,6 +25,16 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo 
   khi đội đã từng dựng thẳng từ link rồi sót hành vi. Gợi ý `html-to-code-handoff`, không bắt buộc. Bài kiểm
   `tests/templates.test.mjs` giữ đủ ba ý.
 
+### Sửa
+
+`check-memory-links` - một phiên Claude đi tìm bug trong bài thi nội bộ chỉ ra (2026-12-24):
+
+- **Chép đúng mẫu ghi nhớ trong `references/memory-system.md` là bị báo lỗi.** Mẫu có chú thích YAML ` # …` sau
+  `name` và `metadata.contract`; bộ đọc giữ cả chú thích làm giá trị, nên báo `name-mismatch` / `bad-contract` oan.
+  Nay bỏ chú thích ngoài ngoặc; trong ngoặc thì `#` vẫn là chữ.
+- **File ghi nhớ có BOM** (PowerShell 5.1 ghi mặc định) bị báo "thiếu khối frontmatter". Nay bỏ BOM trước khi đọc.
+- **Ghi nhớ chỉ tự trỏ tới chính nó** không bị gọi là mồ côi, dù "mồ côi" nghĩa là không ai khác trỏ tới.
+
 ### File dùng chung của bộ ba
 
 - Bộ kiểm dùng chung (v17, v20): hook `UserPromptSubmit` không được chặn (không `decision`, không khoá `continue`,
