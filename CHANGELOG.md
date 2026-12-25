@@ -41,6 +41,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo 
   tay 31 dòng cạnh nó chỉ ra một câu NHẮC sai rồi "Đạt". Nay luôn quét cả tên đã khai bằng `--source`. Lỗi nhẹ cùng
   đợt: `docs/known-issues.md` K1.
 
+Vòng "người ngoài" trước phát hành:
+
+- `examples/booking-app/TASK.md` dặn chép ví dụ ra chỗ khác rồi lại dùng `../../scripts` ở mục "Đạt khi" - lệnh lỗi trên
+  bản chép. Nay đi qua biến `P` trỏ tới repo plugin. Huy hiệu số bản trong README.vi ghi đúng 0.4.0. Lỗi nhỏ cùng vòng:
+  `docs/known-issues.md` K2-K6.
+
 ### File dùng chung của bộ ba
 
 - Bộ kiểm dùng chung (v17, v20): hook `UserPromptSubmit` không được chặn (không `decision`, không khoá `continue`,

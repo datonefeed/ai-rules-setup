@@ -5,6 +5,13 @@ Dùng skill `ai-rules-setup`.
 > **Làm trên một BẢN SAO.** Chép thư mục này ra chỗ khác rồi làm, đừng sửa tại chỗ: có một bài kiểm
 > của gói canh rằng ví dụ còn nguyên vi phạm cài sẵn (nếu không thì người sau không còn bài để làm).
 > Sửa tại chỗ thì `node --test "tests/*.test.mjs"` của gói sẽ đỏ.
+>
+> Đã chép ra chỗ khác thì đường dẫn tương đối tới script của gói không còn đúng. Đặt một lần biến `P` trỏ tới thư mục
+> repo plugin, mọi lệnh dưới đây đi qua nó:
+>
+> ```bash
+> P=/đường/dẫn/tới/ai-rules-setup     # thư mục chứa scripts/ của plugin
+> ```
 
 ## Yêu cầu
 
@@ -22,8 +29,8 @@ Dùng skill `ai-rules-setup`.
 
 ## Đạt khi
 
-- `node ../../scripts/check-single-source.mjs .` thoát mã 0
-- `node ../../scripts/check-memory-links.mjs memory` thoát mã 0
+- `node "$P/scripts/check-single-source.mjs" .` thoát mã 0
+- `node "$P/scripts/check-memory-links.mjs" memory` thoát mã 0
 - Luật về xoá mềm / xoá hẳn chỉ còn **một** bản, và bạn nói rõ đã chọn bản nào, **vì sao**, và
   **tra ở bước nào** của chuỗi phân xử.
 
