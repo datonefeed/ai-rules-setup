@@ -303,3 +303,45 @@ Nội dung.
   assert.match(bad.message, /metadata\.contract/)
   assert.equal(runCliFull(dir).code, 1)
 })
+
+/* ------------------------------------------- bài thi bug nội bộ 2026-12-24: bốn chỗ báo sai */
+
+test('chú thích YAML sau name - đúng như mẫu trong references/memory-system.md - không làm name lệch tên file', () => {
+  /* Mẫu chính thức ghi `name: ten-ghi-nho   # trùng tên file, kebab-case`. Bộ đọc cũ giữ cả phần chú thích
+     làm giá trị, nên người chép đúng mẫu bị báo name-mismatch. */
+  const dir = makeMemoryDir({
+    'ten-ghi-nho.md':
+      '---\nname: ten-ghi-nho              # trùng tên file, kebab-case\n' +
+      'description: một câu           # dùng để quyết định có nạp hay không\nmetadata:\n  type: reference\n---\n\nNội dung.\n',
+    /* Trong ngoặc kép thì `#` là chữ, không phải chú thích - và chú thích SAU ngoặc vẫn phải bỏ. */
+    'trong-ngoac.md': '---\nname: "trong-ngoac"   # chú thích\ndescription: "giá #1"\nmetadata:\n  type: reference\n---\n\nNội dung.\n',
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.deepEqual(r.errors, [], JSON.stringify(r.errors))
+})
+
+test('metadata.contract kèm chú thích YAML - đúng như mẫu tài liệu - không bị coi là hợp đồng lạ', () => {
+  const dir = makeMemoryDir({
+    'a.md': memo('a', { extraMeta: '  contract: lessons v1           # dấu khai định dạng - xem docs/interop.md' }),
+  })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.deepEqual(r.errors.filter((e) => e.kind === 'bad-contract'), [])
+})
+
+test('file ghi nhớ lưu UTF-8 có BOM vẫn được nhận là có frontmatter', () => {
+  /* PowerShell 5.1 (Out-File, Set-Content -Encoding utf8) ghi BOM ở đầu file. */
+  const dir = makeMemoryDir({ 'a.md': '\uFEFF' + memo('a') })
+  const r = checkMemory(dir, { checkIndex: false })
+  assert.deepEqual(r.errors, [], JSON.stringify(r.errors))
+})
+
+test('ghi nhớ chỉ tự trỏ tới chính nó vẫn là mồ côi - "mồ côi" là không AI KHÁC trỏ tới', () => {
+  const dir = makeMemoryDir({ 'a.md': memo('a', { body: 'Xem lại [[a]].\n\n**Why:** x\n\n**How to apply:** y' }) })
+  assert.deepEqual(checkMemory(dir, { checkIndex: false }).orphans, ['a'])
+  /* Chiều ngược: một ghi nhớ khác trỏ tới thì không còn mồ côi. */
+  const linked = makeMemoryDir({
+    'a.md': memo('a', { body: 'Xem lại [[a]].\n\n**Why:** x\n\n**How to apply:** y' }),
+    'b.md': memo('b', { body: 'Liên quan [[a]].\n\n**Why:** x\n\n**How to apply:** y' }),
+  })
+  assert.deepEqual(checkMemory(linked, { checkIndex: false }).orphans, ['b'])
+})

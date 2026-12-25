@@ -205,3 +205,17 @@ test('có file luật thật thì vẫn in Đạt như cũ', () => {
   const out = execFileSync(process.execPath, [CLI, dir], { encoding: 'utf8' })
   assert.match(out, /Đạt\./)
 })
+
+test('HỒI QUY (bài thi bug 2026-12-24): --source với tên NGOÀI danh sách công cụ vẫn được quét - bản chép cạnh nó bị bắt', () => {
+  /* HELP cho `--source <tên>`, references/one-source-of-truth.md nói chọn file nào làm nguồn thì tuỳ. Bản cũ chỉ quét
+     tên trong danh sách cố định, nên RULES.md không bao giờ được thấy: CLAUDE.md chép tay 31 dòng chỉ ra một NHẮC sai
+     ("không có RULES.md") rồi "Đạt". */
+  const rules = Array.from({ length: 30 }, (_, i) => `- luật số ${i + 1}`).join('\n')
+  const dir = makeProject({ 'RULES.md': `# Luật\n\n${rules}\n`, 'CLAUDE.md': `# CLAUDE.md\n${rules}\n` })
+  const r = checkSingleSource(dir, { source: 'RULES.md' })
+  assert.ok(r.violations.some((v) => v.kind === 'too-long' || /dài \d+ dòng/.test(v.message)), JSON.stringify(r))
+  assert.equal(runCli(dir, '--source', 'RULES.md'), 1, 'CLI phải thoát 1')
+  /* Chiều ngược: con trỏ ngắn nhắc tới RULES.md thì đạt. */
+  const ok = makeProject({ 'RULES.md': `# Luật\n\n${rules}\n`, 'CLAUDE.md': '# CLAUDE.md\n\nLuật ở RULES.md.\n' })
+  assert.deepEqual(checkSingleSource(ok, { source: 'RULES.md' }).violations, [])
+})

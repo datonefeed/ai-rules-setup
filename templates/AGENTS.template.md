@@ -75,6 +75,13 @@ Chỉ ghi những luật **đã bị phá ít nhất một lần**. Luật chưa
 - **Đổi hợp đồng API là đổi ĐỦ**: phía máy chủ + giao diện + bài kiểm + tài liệu. Quét tên cũ ở
   mọi repo liên quan, không chỉ repo đang mở.
 - **Không đụng phần của người khác** - cần đổi thì ghi vào file bàn giao.
+- &lt;Chỉ giữ dòng này nếu đội nhận thiết kế giao diện qua **link bàn giao** (nút bàn giao sang agent, link
+  artifact) và đã từng dựng thẳng từ link rồi sót hành vi.&gt; **Mọi link bàn giao thiết kế đi qua quy
+  trình đối chiếu hành vi trước khi viết code**: tải file của thiết kế về `design/`, lập bảng đối chiếu
+  từng hành vi, có người duyệt bảng, rồi mới dựng. "Giống về hình" chưa phải xong - phải "đủ về hành
+  vi". Đường bảo đảm là **file gốc của thiết kế**; đọc thẳng từ link là tiện nhưng phụ thuộc quyền xem
+  (cùng tổ chức, đã chia sẻ). **Không chép link thiết kế vào repo công khai.** Công cụ làm được việc này:
+  ví dụ plugin `html-to-code-handoff` (`/html-to-code-handoff:scan <link hoặc file>`) - không bắt buộc.
 
 **Luật nào bị quên đi quên lại thì đừng viết lần thứ ba - biến nó thành một bài kiểm.** Ngoại lệ
 ghi vào danh sách bỏ qua **kèm lý do và ngày**, không nới luật cho lọt.

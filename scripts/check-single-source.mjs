@@ -116,7 +116,10 @@ function parseArgs(argv) {
   return args
 }
 
-function listRuleFiles(root) {
+/* `extra`: tên file nguồn người dùng khai bằng `--source`. HELP cho chọn tên tuỳ ý; bản cũ chỉ quét danh sách cố
+   định, nên nguồn `RULES.md` không bao giờ được thấy và bản chép tay cạnh nó in "Đạt" (bài thi bug nội bộ 2026-12-24). */
+function listRuleFiles(root, extra = []) {
+  const names = new Set([...AGENT_RULE_FILES, ...extra])
   const found = []
   const walk = (dir) => {
     let entries
@@ -128,7 +131,7 @@ function listRuleFiles(root) {
     for (const entry of entries) {
       if (entry.isDirectory()) {
         if (!SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name))
-      } else if (AGENT_RULE_FILES.includes(entry.name)) {
+      } else if (names.has(entry.name)) {
         found.push(join(dir, entry.name))
       }
     }
@@ -172,7 +175,7 @@ export function loadAllowList(root, { strict = true } = {}) {
 const HAS_DATE = /\b(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/
 
 export function checkSingleSource(root, { source = 'AGENTS.md', maxLines = 10, allow = {} } = {}) {
-  const files = listRuleFiles(root)
+  const files = listRuleFiles(root, [source])
   const byDir = new Map()
   for (const f of files) {
     /* `dirname` chứ KHÔNG cắt chuỗi bằng tay. Bản đầu tiên tính khoá nhóm bằng cách cắt độ dài tên

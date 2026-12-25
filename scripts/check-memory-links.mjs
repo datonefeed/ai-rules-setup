@@ -99,7 +99,23 @@ function parseArgs(argv) {
   return args
 }
 
-const read = (p) => readFileSync(p, 'utf8').replaceAll('\r\n', '\n')
+/* Bỏ BOM: PowerShell 5.1 và nhiều trình soạn thảo trên Windows ghi BOM ở đầu file, và có BOM thì `^---`
+   không khớp - file bị báo "thiếu frontmatter" dù đúng khuôn (bài thi bug nội bộ 2026-12-24). */
+const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n')
+
+/**
+ * Giá trị một dòng YAML đơn: trong ngoặc thì lấy phần trong ngoặc (`#` ở đó là chữ); ngoài ngoặc thì bỏ chú
+ * thích ` # …`. Mẫu chính thức trong references/memory-system.md có chú thích sau `name` và `contract` -
+ * bản cũ giữ cả chú thích làm giá trị, nên chép đúng mẫu là bị báo name-mismatch / bad-contract.
+ */
+function scalar(raw) {
+  const v = raw.trim()
+  if (v[0] === '"' || v[0] === "'") {
+    const end = v.indexOf(v[0], 1)
+    if (end > 0) return v.slice(1, end)
+  }
+  return v.replace(/(^|\s)#.*$/, '').trim()
+}
 
 function parseFrontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?/)
@@ -110,10 +126,10 @@ function parseFrontmatter(text) {
     const kv = line.match(/^([a-zA-Z_][\w-]*):\s*(.*)$/)
     if (kv && !line.startsWith('  ')) {
       key = kv[1]
-      fields[key] = kv[2].trim().replace(/^["']|["']$/g, '')
+      fields[key] = scalar(kv[2])
     } else if (line.startsWith('  ')) {
       const nested = line.trim().match(/^([a-zA-Z_][\w-]*):\s*(.*)$/)
-      if (nested) fields[`${key}.${nested[1]}`] = nested[2].trim().replace(/^["']|["']$/g, '')
+      if (nested) fields[`${key}.${nested[1]}`] = scalar(nested[2])
       else if (key && fields[key] !== undefined) fields[key] += ' ' + line.trim()
     }
   }
@@ -219,7 +235,8 @@ export function checkMemory(dir, { index = 'MEMORY.md', checkIndex = true, stric
     let m
     while ((m = re.exec(text)) !== null) {
       const target = m[1].trim()
-      linkCounts.set(target, (linkCounts.get(target) ?? 0) + 1)
+      /* Tự trỏ tới chính mình không phải "có người trỏ tới" - mồ côi là không AI KHÁC trỏ tới. */
+      if (target !== file.slice(0, -3)) linkCounts.set(target, (linkCounts.get(target) ?? 0) + 1)
       if (slugs.has(target)) continue
       /*
        * Liên kết TIẾN (trỏ tới ghi nhớ chưa viết) KHÁC liên kết CHẾT.
